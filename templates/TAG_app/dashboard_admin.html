@@ -1,0 +1,287 @@
+{% extends 'TAG_app/base.html' %}
+
+{% block title %}Tableau de bord Administrateur - TAG Greenland{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="h3 mb-4">
+            <i class="bi bi-speedometer2"></i> Tableau de bord Administrateur
+        </h1>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total Demandes
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_requests }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-file-text fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            En Attente
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ pending_requests }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-clock fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            En Cours
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ in_progress_requests }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-gear fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Terminées
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ completed_requests }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Statistics -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total Utilisateurs
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_users }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Utilisateurs Actifs
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_users }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-person-check fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Juristes
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ jurist_users }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-person-badge fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Maires
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ mayor_users }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-person-vcard fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Requests -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-clock-history"></i> Demandes Récentes
+                </h6>
+                <a href="{% url 'TAG_app:request_list' %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-eye"></i> Voir toutes
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_requests %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Titre</th>
+                                    <th>Commune</th>
+                                    <th>Statut</th>
+                                    <th>Priorité</th>
+                                    <th>Créé le</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in recent_requests %}
+                                <tr>
+                                    <td>{{ request.titre }}</td>
+                                    <td>{{ request.commune.nom }}</td>
+                                    <td>
+                                        {% if request.status == 'EN_ATTENTE' %}
+                                            <span class="badge bg-warning">En attente</span>
+                                        {% elif request.status == 'EN_COURS' %}
+                                            <span class="badge bg-info">En cours</span>
+                                        {% elif request.status == 'TERMINEE' %}
+                                            <span class="badge bg-success">Terminée</span>
+                                        {% elif request.status == 'REJETEE' %}
+                                            <span class="badge bg-danger">Rejetée</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if request.priority == 'basse' %}
+                                            <span class="badge bg-secondary">Basse</span>
+                                        {% elif request.priority == 'moyenne' %}
+                                            <span class="badge bg-warning">Moyenne</span>
+                                        {% elif request.priority == 'haute' %}
+                                            <span class="badge bg-danger">Haute</span>
+                                        {% endif %}
+                                        {% if request.is_urgent %}
+                                            <span class="badge bg-danger ms-1">Urgent</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ request.created_at|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'TAG_app:request_detail' request.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox display-4 text-muted"></i>
+                        <p class="text-muted mt-3">Aucune demande récente</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics by Commune -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-graph-up"></i> Statistiques par Commune
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if commune_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Commune</th>
+                                    <th>Total</th>
+                                    <th>En attente</th>
+                                    <th>En cours</th>
+                                    <th>Terminées</th>
+                                    <th>Rejetées</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in commune_stats %}
+                                <tr>
+                                    <td>{{ stat.commune__nom }}</td>
+                                    <td><span class="badge bg-primary">{{ stat.total }}</span></td>
+                                    <td><span class="badge bg-warning">{{ stat.pending }}</span></td>
+                                    <td><span class="badge bg-info">{{ stat.in_progress }}</span></td>
+                                    <td><span class="badge bg-success">{{ stat.completed }}</span></td>
+                                    <td><span class="badge bg-danger">{{ stat.rejected }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-graph-up display-4 text-muted"></i>
+                        <p class="text-muted mt-3">Aucune statistique disponible</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

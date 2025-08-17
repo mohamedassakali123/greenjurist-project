@@ -1,0 +1,252 @@
+{% extends 'TAG_app/base.html' %}
+
+{% block title %}Liste des Demandes - TAG Greenland{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="bi bi-list-ul text-primary"></i>
+                Liste des Demandes
+            </h1>
+            {% if user.is_maire or user.is_admin %}
+            <div>
+                <a href="{% url 'TAG_app:nouvelle_demande' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Nouvelle demande
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-funnel text-primary"></i>
+                    Filtres
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="statut" class="form-label">Statut</label>
+                        <select name="statut" id="statut" class="form-select">
+                            <option value="">Tous les statuts</option>
+                            {% for statut_value, statut_label in statuts %}
+                            <option value="{{ statut_value }}" {% if request.GET.statut == statut_value %}selected{% endif %}>
+                                {{ statut_label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    {% if communes %}
+                    <div class="col-md-4">
+                        <label for="commune" class="form-label">Commune</label>
+                        <select name="commune" id="commune" class="form-select">
+                            <option value="">Toutes les communes</option>
+                            {% for commune in communes %}
+                            <option value="{{ commune.id }}" {% if request.GET.commune == commune.id|stringformat:"s" %}selected{% endif %}>
+                                {{ commune.nom }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="bi bi-search"></i> Filtrer
+                        </button>
+                        <a href="{% url 'TAG_app:liste_demandes' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Requests Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-file-text text-primary"></i>
+                        Demandes ({{ demandes.count }})
+                    </h5>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="exportTable()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if demandes %}
+                <div class="table-responsive">
+                    <table class="table table-hover" id="demandesTable">
+                        <thead>
+                            <tr>
+                                <th>Objet</th>
+                                <th>Commune</th>
+                                <th>Demandeur</th>
+                                <th>Thème</th>
+                                <th>Priorité</th>
+                                <th>Statut</th>
+                                <th>Juriste</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demande in demandes %}
+                            <tr>
+                                <td>
+                                    <strong>{{ demande.objet }}</strong>
+                                    <br>
+                                    <small class="text-muted">#{{ demande.id }}</small>
+                                </td>
+                                <td>{{ demande.commune.nom }}</td>
+                                <td>{{ demande.demandeur.get_full_name }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark">
+                                        {{ demande.get_theme_juridique_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if demande.priorite == 'urgente' %}
+                                        <span class="badge bg-danger">Urgente</span>
+                                    {% elif demande.priorite == 'haute' %}
+                                        <span class="badge bg-warning">Haute</span>
+                                    {% elif demande.priorite == 'moyenne' %}
+                                        <span class="badge bg-info">Moyenne</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Basse</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if demande.statut == 'en_attente' %}
+                                        <span class="badge bg-warning">En attente</span>
+                                    {% elif demande.statut == 'en_cours' %}
+                                        <span class="badge bg-info">En cours</span>
+                                    {% elif demande.statut == 'traitee' %}
+                                        <span class="badge bg-success">Traitée</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if demande.juriste_assigne %}
+                                        {{ demande.juriste_assigne.get_full_name }}
+                                    {% else %}
+                                        <span class="text-muted">Non assigné</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ demande.date_creation|date:"d/m/Y" }}
+                                    <br>
+                                    <small class="text-muted">{{ demande.date_creation|date:"H:i" }}</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'TAG_app:detail_demande' demande.id %}" class="btn btn-sm btn-outline-primary" title="Voir les détails">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        {% if demande.peut_etre_repondue_par(user) and demande.statut != 'traitee' %}
+                                        <a href="{% url 'TAG_app:repondre_demande' demande.id %}" class="btn btn-sm btn-outline-success" title="Répondre">
+                                            <i class="bi bi-reply"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if demandes.has_other_pages %}
+                <nav aria-label="Pagination des demandes" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if demandes.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ demandes.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in demandes.paginator.page_range %}
+                        {% if demandes.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > demandes.number|add:'-3' and num < demandes.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if demandes.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ demandes.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox text-muted fs-1"></i>
+                    <h5 class="text-muted mt-3">Aucune demande trouvée</h5>
+                    <p class="text-muted">Aucune demande ne correspond aux critères de recherche.</p>
+                    {% if user.is_maire or user.is_admin %}
+                    <a href="{% url 'TAG_app:nouvelle_demande' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Créer une nouvelle demande
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function exportTable() {
+    const table = document.getElementById('demandesTable');
+    const html = table.outerHTML;
+    const url = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
+    const downloadLink = document.createElement("a");
+    document.body.appendChild(downloadLink);
+    downloadLink.href = url;
+    downloadLink.download = 'demandes.xls';
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+}
+
+// Auto-submit form when filters change
+document.addEventListener('DOMContentLoaded', function() {
+    const filterSelects = document.querySelectorAll('select[name="statut"], select[name="commune"]');
+    filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
+});
+</script>
+{% endblock %} 

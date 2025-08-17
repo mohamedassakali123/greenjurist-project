@@ -1,0 +1,275 @@
+{% extends 'TAG_app/base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle Demande d'Intervention - TAG Greenland{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-plus-circle"></i> Nouvelle Demande d'Intervention
+                </h1>
+                <a href="{% url 'TAG_app:request_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-file-text"></i> Formulaire de Demande
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="requestForm">
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-info-circle"></i> Informations Générales
+                                </h5>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.titre.id_for_label }}" class="form-label">
+                                    Titre * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.titre }}
+                                {% if form.titre.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.titre.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.objet.id_for_label }}" class="form-label">
+                                    Objet * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.objet }}
+                                {% if form.objet.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.objet.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                                    Description Générale * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.description.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Legal Information Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-shield-check"></i> Informations Juridiques
+                                </h5>
+                            </div>
+                            
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.legal_context.id_for_label }}" class="form-label">
+                                    Contexte Juridique * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.legal_context }}
+                                {% if form.legal_context.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.legal_context.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.involved_parties.id_for_label }}" class="form-label">
+                                    Parties Impliquées * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.involved_parties }}
+                                {% if form.involved_parties.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.involved_parties.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.expected_result.id_for_label }}" class="form-label">
+                                    Résultat Attendu * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.expected_result }}
+                                {% if form.expected_result.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.expected_result.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Classification Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-tags"></i> Classification
+                                </h5>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.commune.id_for_label }}" class="form-label">
+                                    Commune * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.commune }}
+                                {% if form.commune.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.commune.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.theme.id_for_label }}" class="form-label">
+                                    Thème Juridique * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.theme }}
+                                {% if form.theme.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.theme.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.priority.id_for_label }}" class="form-label">
+                                    Priorité * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.priority }}
+                                {% if form.priority.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.priority.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.deadline.id_for_label }}" class="form-label">
+                                    Échéance * <span class="text-danger">*</span>
+                                </label>
+                                {{ form.deadline }}
+                                {% if form.deadline.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.deadline.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- File Upload Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-paperclip"></i> Pièces Jointes
+                                </h5>
+                            </div>
+                            
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.attachments.id_for_label }}" class="form-label">
+                                    {{ form.attachments.label }}
+                                </label>
+                                {{ form.attachments }}
+                                {% if form.attachments.help_text %}
+                                    <div class="form-text">{{ form.attachments.help_text }}</div>
+                                {% endif %}
+                                {% if form.attachments.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.attachments.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button type="submit" name="action" value="draft" class="btn btn-outline-secondary">
+                                        <i class="bi bi-save"></i> Enregistrer comme Brouillon
+                                    </button>
+                                    <button type="submit" name="action" value="submit" class="btn btn-primary">
+                                        <i class="bi bi-send"></i> Soumettre la Demande
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const form = document.getElementById('requestForm');
+    const requiredFields = form.querySelectorAll('[required]');
+    
+    // Add required field indicators
+    requiredFields.forEach(field => {
+        const label = field.closest('.mb-3').querySelector('label');
+        if (label && !label.innerHTML.includes('*')) {
+            label.innerHTML += ' <span class="text-danger">*</span>';
+        }
+    });
+    
+    // File size validation
+    const fileInput = document.querySelector('input[type="file"]');
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const files = e.target.files;
+            const maxSize = 30 * 1024 * 1024; // 30MB
+            
+            for (let file of files) {
+                if (file.size > maxSize) {
+                    alert(`Le fichier ${file.name} est trop volumineux (max 30MB)`);
+                    this.value = '';
+                    return;
+                }
+            }
+        });
+    }
+    
+    // Form submission handling
+    form.addEventListener('submit', function(e) {
+        const submitButton = e.submitter;
+        const action = submitButton.value;
+        
+        if (action === 'draft') {
+            // Add draft status to form
+            const draftInput = document.createElement('input');
+            draftInput.type = 'hidden';
+            draftInput.name = 'is_draft';
+            draftInput.value = 'true';
+            form.appendChild(draftInput);
+        }
+    });
+});
+</script>
+{% endblock %} 
+ 
+ 

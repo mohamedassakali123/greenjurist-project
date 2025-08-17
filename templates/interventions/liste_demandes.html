@@ -1,0 +1,172 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Liste des Demandes - GestionJ{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-file-text text-primary"></i> Liste des Demandes
+                    </h1>
+                    <p class="text-muted mb-0">Gestion des demandes d'intervention juridique</p>
+                </div>
+                <div>
+                    {% if user.role == 'mayor' or user.role == 'secretary' %}
+                        <a href="{% url 'creer_demande' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Nouvelle demande
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row align-items-end">
+                        <div class="col-md-4">
+                            <label for="status" class="form-label">Statut</label>
+                            <select name="status" id="status" class="form-select">
+                                <option value="">Tous les statuts</option>
+                                <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Brouillon</option>
+                                <option value="submitted" {% if status_filter == 'submitted' %}selected{% endif %}>En attente</option>
+                                <option value="in_review" {% if status_filter == 'in_review' %}selected{% endif %}>En examen</option>
+                                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Traité</option>
+                                <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>Archivé</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-funnel"></i> Filtrer
+                            </button>
+                            <a href="{% url 'liste_demandes' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des demandes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i> Demandes
+                        {% if status_filter %}
+                            <span class="badge bg-info">{{ demandes.count }} résultat(s)</span>
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if demandes %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Titre</th>
+                                        {% if user.role == 'admin' or user.role == 'jurist' %}
+                                            <th>Commune</th>
+                                        {% endif %}
+                                        <th>Créé par</th>
+                                        <th>Statut</th>
+                                        <th>Date de création</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for demande in demandes %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ demande.title }}</strong>
+                                        </td>
+                                        {% if user.role == 'admin' or user.role == 'jurist' %}
+                                            <td>
+                                                <span class="badge bg-light text-dark">
+                                                    {{ demande.commune.name }}
+                                                </span>
+                                            </td>
+                                        {% endif %}
+                                        <td>
+                                            {{ demande.created_by.get_full_name|default:demande.created_by.username }}
+                                        </td>
+                                        <td>
+                                            {% if demande.status == 'submitted' %}
+                                                <span class="badge bg-warning">En attente</span>
+                                            {% elif demande.status == 'in_review' %}
+                                                <span class="badge bg-info">En examen</span>
+                                            {% elif demande.status == 'completed' %}
+                                                <span class="badge bg-success">Traité</span>
+                                            {% elif demande.status == 'draft' %}
+                                                <span class="badge bg-secondary">Brouillon</span>
+                                            {% elif demande.status == 'archived' %}
+                                                <span class="badge bg-dark">Archivé</span>
+                                            {% else %}
+                                                <span class="badge bg-dark">{{ demande.get_status_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ demande.created_at|date:"d/m/Y H:i" }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'detail_demande' demande.id %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i> Voir
+                                                </a>
+                                                
+                                                {% if user.role == 'jurist' and demande.status == 'submitted' %}
+                                                    <a href="{% url 'repondre_demande' demande.id %}" class="btn btn-sm btn-success">
+                                                        <i class="bi bi-reply"></i> Répondre
+                                                    </a>
+                                                {% endif %}
+                                                
+                                                {% if user.role == 'secretary' or user.role == 'admin' %}
+                                                    {% if demande.status == 'draft' or demande.status == 'submitted' %}
+                                                        <a href="{% url 'modifier_demande' demande.id %}" class="btn btn-sm btn-outline-warning">
+                                                            <i class="bi bi-pencil"></i> Modifier
+                                                        </a>
+                                                    {% endif %}
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">
+                                {% if status_filter %}
+                                    Aucune demande trouvée avec ce filtre
+                                {% else %}
+                                    Aucune demande pour le moment
+                                {% endif %}
+                            </p>
+                            {% if user.role == 'mayor' or user.role == 'secretary' %}
+                                <a href="{% url 'creer_demande' %}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle"></i> Créer votre première demande
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

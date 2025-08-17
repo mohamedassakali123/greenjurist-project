@@ -1,0 +1,520 @@
+{% extends 'interventions/base.html' %}
+
+{% block title %}Nouvelle Demande - GreenJurist{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    
+    .form-section-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        margin: 0;
+    }
+    
+    .form-section-body {
+        padding: 2rem;
+    }
+    
+    .priority-options {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .priority-option {
+        flex: 1;
+        min-width: 120px;
+    }
+    
+    .priority-option .form-check {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1rem;
+        margin: 0;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .priority-option .form-check:hover {
+        border-color: #667eea;
+        background: #f0f4ff;
+    }
+    
+    .priority-option .form-check-input:checked + .form-check-label {
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    .priority-option .form-check-input:checked ~ .form-check {
+        border-color: #667eea;
+        background: #e8f2ff;
+    }
+    
+    .file-upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+    
+    .file-upload-area:hover {
+        border-color: #667eea;
+        background: #f0f4ff;
+    }
+    
+    .file-upload-area.dragover {
+        border-color: #667eea;
+        background: #e8f2ff;
+    }
+    
+    .file-preview {
+        margin-top: 1rem;
+    }
+    
+    .file-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .file-item .file-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .file-item .file-size {
+        color: #6c757d;
+        font-size: 0.875rem;
+    }
+    
+    .btn-action {
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-save-draft {
+        background: #6c757d;
+        border-color: #6c757d;
+        color: white;
+    }
+    
+    .btn-save-draft:hover {
+        background: #5a6268;
+        border-color: #545b62;
+        color: white;
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+    }
+    
+    .btn-submit:hover {
+        background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .form-floating {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-floating > .form-control,
+    .form-floating > .form-select {
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    
+    .form-floating > .form-control:focus,
+    .form-floating > .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .progress-bar {
+        height: 4px;
+        background: #e9ecef;
+        border-radius: 2px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-file-earmark-plus text-primary"></i>
+                        Nouvelle Demande
+                    </h1>
+                    <p class="text-muted mb-0">Soumettez votre demande d'intervention juridique</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'liste_demandes' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Retour
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="demandeForm">
+        {% csrf_token %}
+        
+        <!-- Section 1: Informations générales -->
+        <div class="form-section">
+            <h3 class="form-section-header">
+                <i class="bi bi-info-circle"></i>
+                Informations Générales
+            </h3>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-floating">
+                            {{ form.objet }}
+                            <label for="{{ form.objet.id_for_label }}">{{ form.objet.label }}</label>
+                            {% if form.objet.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.objet.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating">
+                            {{ form.commune }}
+                            <label for="{{ form.commune.id_for_label }}">{{ form.commune.label }}</label>
+                            {% if form.commune.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.commune.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            {{ form.theme_juridique }}
+                            <label for="{{ form.theme_juridique.id_for_label }}">{{ form.theme_juridique.label }}</label>
+                            {% if form.theme_juridique.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.theme_juridique.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            {{ form.echeance_souhaitee }}
+                            <label for="{{ form.echeance_souhaitee.id_for_label }}">{{ form.echeance_souhaitee.label }}</label>
+                            {% if form.echeance_souhaitee.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.echeance_souhaitee.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <label class="form-label">{{ form.priorite.label }}</label>
+                        <div class="priority-options">
+                            {% for choice in form.priorite %}
+                            <div class="priority-option">
+                                <div class="form-check">
+                                    {{ choice.tag }}
+                                    <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                        {{ choice.choice_label }}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.priorite.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.priorite.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Description et contexte -->
+        <div class="form-section">
+            <h3 class="form-section-header">
+                <i class="bi bi-file-text"></i>
+                Description et Contexte
+            </h3>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-floating">
+                            {{ form.description_generale }}
+                            <label for="{{ form.description_generale.id_for_label }}">{{ form.description_generale.label }}</label>
+                            {% if form.description_generale.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.description_generale.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-floating">
+                            {{ form.contexte_legal }}
+                            <label for="{{ form.contexte_legal.id_for_label }}">{{ form.contexte_legal.label }}</label>
+                            {% if form.contexte_legal.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.contexte_legal.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Détails et parties impliquées -->
+        <div class="form-section">
+            <h3 class="form-section-header">
+                <i class="bi bi-people"></i>
+                Détails et Parties Impliquées
+            </h3>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-floating">
+                            {{ form.parties_impliquees }}
+                            <label for="{{ form.parties_impliquees.id_for_label }}">{{ form.parties_impliquees.label }}</label>
+                            {% if form.parties_impliquees.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.parties_impliquees.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-floating">
+                            {{ form.actions_deja_entreprises }}
+                            <label for="{{ form.actions_deja_entreprises.id_for_label }}">{{ form.actions_deja_entreprises.label }}</label>
+                            {% if form.actions_deja_entreprises.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.actions_deja_entreprises.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-floating">
+                            {{ form.resultat_attendu }}
+                            <label for="{{ form.resultat_attendu.id_for_label }}">{{ form.resultat_attendu.label }}</label>
+                            {% if form.resultat_attendu.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.resultat_attendu.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Pièces jointes -->
+        <div class="form-section">
+            <h3 class="form-section-header">
+                <i class="bi bi-paperclip"></i>
+                Pièces Jointes
+            </h3>
+            <div class="form-section-body">
+                <div class="file-upload-area" id="fileUploadArea">
+                    <i class="bi bi-cloud-upload" style="font-size: 3rem; color: #6c757d;"></i>
+                    <h5 class="mt-3">Glissez vos fichiers ici ou cliquez pour sélectionner</h5>
+                    <p class="text-muted">{{ form.pieces_jointes.help_text }}</p>
+                    {{ form.pieces_jointes }}
+                </div>
+                
+                <div class="file-preview" id="filePreview" style="display: none;">
+                    <h6 class="mb-3">Fichiers sélectionnés :</h6>
+                    <div id="fileList"></div>
+                </div>
+                
+                {% if form.pieces_jointes.errors %}
+                    <div class="alert alert-danger mt-3">
+                        {{ form.pieces_jointes.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between">
+                    <button type="submit" name="action" value="brouillon" class="btn btn-action btn-save-draft">
+                        <i class="bi bi-save"></i>
+                        Sauvegarder en brouillon
+                    </button>
+                    <button type="submit" name="action" value="envoyer" class="btn btn-action btn-submit">
+                        <i class="bi bi-send"></i>
+                        Envoyer la demande
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Gestion du drag & drop pour les fichiers
+const fileUploadArea = document.getElementById('fileUploadArea');
+const fileInput = document.querySelector('input[type="file"]');
+const filePreview = document.getElementById('filePreview');
+const fileList = document.getElementById('fileList');
+
+// Événements pour le drag & drop
+fileUploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    fileUploadArea.classList.add('dragover');
+});
+
+fileUploadArea.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    fileUploadArea.classList.remove('dragover');
+});
+
+fileUploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    fileUploadArea.classList.remove('dragover');
+    fileInput.files = e.dataTransfer.files;
+    updateFilePreview();
+});
+
+// Événement pour la sélection de fichiers
+fileInput.addEventListener('change', updateFilePreview);
+
+function updateFilePreview() {
+    const files = fileInput.files;
+    
+    if (files.length > 0) {
+        filePreview.style.display = 'block';
+        fileList.innerHTML = '';
+        
+        Array.from(files).forEach((file, index) => {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            
+            const fileSize = (file.size / 1024 / 1024).toFixed(2);
+            const isImage = file.type.startsWith('image/');
+            
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <i class="bi ${isImage ? 'bi-image' : 'bi-file-earmark'} text-primary"></i>
+                    <span>${file.name}</span>
+                    <span class="file-size">(${fileSize} MB)</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFile(${index})">
+                    <i class="bi bi-trash"></i>
+                </button>
+            `;
+            
+            fileList.appendChild(fileItem);
+        });
+    } else {
+        filePreview.style.display = 'none';
+    }
+}
+
+function removeFile(index) {
+    const dt = new DataTransfer();
+    const files = fileInput.files;
+    
+    for (let i = 0; i < files.length; i++) {
+        if (i !== index) {
+            dt.items.add(files[i]);
+        }
+    }
+    
+    fileInput.files = dt.files;
+    updateFilePreview();
+}
+
+// Validation du formulaire
+document.getElementById('demandeForm').addEventListener('submit', function(e) {
+    const requiredFields = this.querySelectorAll('[required]');
+    let isValid = true;
+    
+    requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+            field.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            field.classList.remove('is-invalid');
+        }
+    });
+    
+    if (!isValid) {
+        e.preventDefault();
+        alert('Veuillez remplir tous les champs obligatoires.');
+    }
+});
+
+// Animation des boutons
+document.querySelectorAll('.btn-action').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-2px)';
+    });
+    
+    btn.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+    });
+});
+</script>
+{% endblock %} 

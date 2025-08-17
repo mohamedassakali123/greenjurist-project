@@ -1,0 +1,154 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Créer une Demande - GestionJ{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- En-tête -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1 class="h3 mb-0">
+                                <i class="bi bi-plus-circle text-primary"></i> Créer une nouvelle demande
+                            </h1>
+                            <p class="text-muted mb-0">Demande d'intervention juridique pour {{ commune.name }}</p>
+                        </div>
+                        <div>
+                            <a href="{% url 'liste_demandes' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Retour à la liste
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulaire -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-text"></i> Informations de la demande
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label">
+                                    <i class="bi bi-type"></i> Titre de la demande *
+                                </label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.title.errors %}
+                                            <small><i class="bi bi-exclamation-triangle"></i> {{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                                    <i class="bi bi-text-paragraph"></i> Description détaillée *
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.description.errors %}
+                                            <small><i class="bi bi-exclamation-triangle"></i> {{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Décrivez en détail votre demande d'intervention juridique. Plus la description est précise, mieux les juristes pourront vous aider.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.status.id_for_label }}" class="form-label">
+                                    <i class="bi bi-flag"></i> Statut initial
+                                </label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.status.errors %}
+                                            <small><i class="bi bi-exclamation-triangle"></i> {{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    <strong>Brouillon :</strong> La demande n'est pas encore soumise<br>
+                                    <strong>Soumis :</strong> La demande est prête à être traitée par les juristes
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Informations sur la commune -->
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Commune :</strong> {{ commune.name }} (Code INSEE: {{ commune.code_insee }})
+                            <br>
+                            <small class="text-muted">Cette demande sera automatiquement associée à votre commune.</small>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'liste_demandes' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <div>
+                                <button type="submit" name="save_draft" value="draft" class="btn btn-outline-warning me-2">
+                                    <i class="bi bi-save"></i> Enregistrer comme brouillon
+                                </button>
+                                <button type="submit" name="submit" value="submit" class="btn btn-primary">
+                                    <i class="bi bi-send"></i> Soumettre la demande
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Conseils -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightbulb"></i> Conseils pour une bonne demande
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-check-circle text-success"></i> À faire</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-arrow-right"></i> Soyez précis dans votre description</li>
+                                <li><i class="bi bi-arrow-right"></i> Mentionnez les documents pertinents</li>
+                                <li><i class="bi bi-arrow-right"></i> Indiquez l'urgence si nécessaire</li>
+                                <li><i class="bi bi-arrow-right"></i> Précisez le contexte juridique</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-x-circle text-danger"></i> À éviter</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-arrow-right"></i> Descriptions trop vagues</li>
+                                <li><i class="bi bi-arrow-right"></i> Informations confidentielles</li>
+                                <li><i class="bi bi-arrow-right"></i> Demandes hors du cadre légal</li>
+                                <li><i class="bi bi-arrow-right"></i> Informations personnelles sensibles</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,275 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard MongoDB - TAG Interventions{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard-modern.css' %}">
+<style>
+    .mongodb-card {
+        background: linear-gradient(135deg, hsl(var(--primary) / 0.1), hsl(var(--accent) / 0.1));
+        border: 1px solid hsl(var(--border));
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .mongodb-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: hsl(var(--background));
+        border: 1px solid hsl(var(--border));
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: hsl(var(--primary));
+    }
+    
+    .stat-label {
+        color: hsl(var(--muted-foreground));
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+    
+    .document-list {
+        background: hsl(var(--background));
+        border: 1px solid hsl(var(--border));
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .document-item {
+        padding: 1rem;
+        border-bottom: 1px solid hsl(var(--border));
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .document-item:last-child {
+        border-bottom: none;
+    }
+    
+    .document-info h4 {
+        margin: 0;
+        color: hsl(var(--foreground));
+    }
+    
+    .document-meta {
+        font-size: 0.875rem;
+        color: hsl(var(--muted-foreground));
+        margin-top: 0.25rem;
+    }
+    
+    .log-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    
+    .log-item {
+        padding: 0.75rem;
+        border-bottom: 1px solid hsl(var(--border));
+        font-size: 0.875rem;
+    }
+    
+    .log-item:last-child {
+        border-bottom: none;
+    }
+    
+    .log-action {
+        font-weight: 600;
+        color: hsl(var(--primary));
+    }
+    
+    .log-timestamp {
+        color: hsl(var(--muted-foreground));
+        font-size: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Dashboard MongoDB</h1>
+            <p class="text-muted mb-0">Gestion des documents PDF et logs d'activité</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'mongo_demande_upload' %}" class="btn btn-primary">
+                <i class="bi bi-upload me-2"></i>Upload PDF
+            </a>
+            <a href="{% url 'mongo_demandes_liste' %}" class="btn btn-outline-primary">
+                <i class="bi bi-list me-2"></i>Voir les demandes
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistiques MongoDB -->
+    <div class="mongodb-stats">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_docs }}</div>
+            <div class="stat-label">Documents PDF</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_files }}</div>
+            <div class="stat-label">Fichiers stockés</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ recent_logs.count }}</div>
+            <div class="stat-label">Logs récents</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ recent_docs.count }}</div>
+            <div class="stat-label">Documents récents</div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Documents PDF récents -->
+        <div class="col-lg-6">
+            <div class="mongodb-card">
+                <h3 class="h5 mb-3">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>
+                    Documents PDF récents
+                </h3>
+                
+                {% if recent_docs %}
+                    <div class="document-list">
+                        {% for doc in recent_docs %}
+                        <div class="document-item">
+                            <div class="document-info">
+                                <h4>{{ doc.title }}</h4>
+                                <div class="document-meta">
+                                    <span class="me-3">
+                                        <i class="bi bi-calendar me-1"></i>
+                                        {{ doc.created_at|date:"d/m/Y H:i" }}
+                                    </span>
+                                    <span class="me-3">
+                                        <i class="bi bi-hdd me-1"></i>
+                                        {{ doc.file_size_mb }} MB
+                                    </span>
+                                    <span>
+                                        <i class="bi bi-person me-1"></i>
+                                        {{ doc.created_by }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div>
+                                <a href="{% url 'mongo_document_detail' doc.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye me-1"></i>Voir
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-file-earmark-pdf text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">Aucun document PDF trouvé</p>
+                        <a href="{% url 'mongo_demande_upload' %}" class="btn btn-primary">
+                            <i class="bi bi-upload me-2"></i>Uploader un document
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Logs d'activité récents -->
+        <div class="col-lg-6">
+            <div class="mongodb-card">
+                <h3 class="h5 mb-3">
+                    <i class="bi bi-activity me-2"></i>
+                    Logs d'activité récents
+                </h3>
+                
+                {% if recent_logs %}
+                    <div class="log-list">
+                        {% for log in recent_logs %}
+                        <div class="log-item">
+                            <div class="log-action">{{ log.action }}</div>
+                            <div class="log-timestamp">
+                                <i class="bi bi-clock me-1"></i>
+                                {{ log.timestamp|date:"d/m/Y H:i:s" }}
+                                {% if log.user_id %}
+                                    <span class="ms-2">
+                                        <i class="bi bi-person me-1"></i>
+                                        {{ log.user_id }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            {% if log.details %}
+                                <div class="mt-1">
+                                    <small class="text-muted">{{ log.details|truncatechars:100 }}</small>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-activity text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">Aucun log d'activité trouvé</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations sur l'intégration -->
+    <div class="mongodb-card mt-4">
+        <h3 class="h5 mb-3">
+            <i class="bi bi-info-circle me-2"></i>
+            Informations sur l'intégration MongoDB
+        </h3>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Base de données utilisées :</h6>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success me-2"></i><strong>PostgreSQL :</strong> Données relationnelles (utilisateurs, demandes, communes)</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i><strong>MongoDB :</strong> Documents PDF et logs d'activité</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>Fonctionnalités MongoDB :</h6>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-file-earmark-pdf me-2"></i>Stockage des métadonnées PDF</li>
+                    <li><i class="bi bi-activity me-2"></i>Logs d'activité des utilisateurs</li>
+                    <li><i class="bi bi-search me-2"></i>Recherche et filtrage avancés</li>
+                    <li><i class="bi bi-shield-check me-2"></i>Vérification d'intégrité des fichiers</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Actualisation automatique des statistiques toutes les 30 secondes
+    setInterval(function() {
+        fetch('{% url "mongo_api_documents" %}?limit=5')
+            .then(response => response.json())
+            .then(data => {
+                // Mise à jour des statistiques si nécessaire
+                console.log('Statistiques MongoDB actualisées');
+            })
+            .catch(error => {
+                console.error('Erreur lors de l\'actualisation:', error);
+            });
+    }, 30000);
+</script>
+{% endblock %}
+

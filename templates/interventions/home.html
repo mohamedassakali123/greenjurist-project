@@ -1,0 +1,80 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Accueil - GestionJ{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if user.is_authenticated %}
+        <!-- Utilisateur connecté -->
+        <div class="row justify-content-center">
+            <div class="col-md-8 text-center">
+                <div class="card fade-in">
+                    <div class="card-body">
+                        <h1 class="display-4 text-primary mb-4">
+                            <i class="bi bi-shield-check"></i> Bienvenue sur GestionJ
+                        </h1>
+                        <p class="lead mb-4">
+                            Système de gestion des interventions juridiques entre les juristes de l'État et les communes du Groenland
+                        </p>
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Vous êtes connecté en tant que <strong>{{ user.get_full_name|default:user.username }}</strong>
+                            <br>
+                            <small class="text-muted">Rôle : {{ user.get_role_display }}</small>
+                        </div>
+                        <a href="{% url 'liste_demandes' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-file-text"></i> Voir les demandes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Utilisateur non connecté -->
+        <div class="row justify-content-center">
+            <div class="col-md-8 text-center">
+                <div class="card fade-in">
+                    <div class="card-body">
+                        <h1 class="display-4 text-primary mb-4">
+                            <i class="bi bi-shield-check"></i> GestionJ
+                        </h1>
+                        <p class="lead mb-4">
+                            Système de gestion des interventions juridiques entre les juristes de l'État et les communes du Groenland
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <i class="bi bi-building display-4 text-primary mb-3"></i>
+                                        <h5 class="card-title">Pour les Communes</h5>
+                                        <p class="card-text">
+                                            Créez et suivez vos demandes d'intervention juridique auprès des juristes de l'État.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <i class="bi bi-gavel display-4 text-success mb-3"></i>
+                                        <h5 class="card-title">Pour les Juristes</h5>
+                                        <p class="card-text">
+                                            Traitez et répondez aux demandes des communes de manière organisée et efficace.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    </div>
+{% endblock %}

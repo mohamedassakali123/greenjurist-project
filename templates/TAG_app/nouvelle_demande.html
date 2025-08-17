@@ -1,0 +1,369 @@
+{% extends 'TAG_app/base.html' %}
+
+{% block title %}Nouvelle Demande - TAG Greenland{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'TAG_app:liste_demandes' %}">
+                                <i class="bi bi-list-ul"></i> Demandes
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            Nouvelle demande
+                        </li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-plus-circle text-primary"></i>
+                    Nouvelle demande d'intervention
+                </h1>
+            </div>
+            <div>
+                <a href="{% url 'TAG_app:liste_demandes' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-file-text text-primary"></i>
+                    Formulaire de demande
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Basic Information -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary mb-3">
+                                <i class="bi bi-info-circle"></i>
+                                Informations générales
+                            </h6>
+                        </div>
+                        
+                        <div class="col-md-8 mb-3">
+                            <label for="{{ form.objet.id_for_label }}" class="form-label">
+                                Objet de la demande <span class="text-danger">*</span>
+                            </label>
+                            {{ form.objet }}
+                            {% if form.objet.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.objet.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.commune.id_for_label }}" class="form-label">
+                                Commune <span class="text-danger">*</span>
+                            </label>
+                            {{ form.commune }}
+                            {% if form.commune.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.commune.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.theme_juridique.id_for_label }}" class="form-label">
+                                Thème juridique <span class="text-danger">*</span>
+                            </label>
+                            {{ form.theme_juridique }}
+                            {% if form.theme_juridique.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.theme_juridique.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.priorite.id_for_label }}" class="form-label">
+                                Priorité <span class="text-danger">*</span>
+                            </label>
+                            {{ form.priorite }}
+                            {% if form.priorite.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.priorite.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.echeance_souhaitee.id_for_label }}" class="form-label">
+                                Échéance souhaitée <span class="text-danger">*</span>
+                            </label>
+                            {{ form.echeance_souhaitee }}
+                            {% if form.echeance_souhaitee.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.echeance_souhaitee.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Detailed Information -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary mb-3">
+                                <i class="bi bi-file-earmark-text"></i>
+                                Détails de la situation
+                            </h6>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <label for="{{ form.description_generale.id_for_label }}" class="form-label">
+                                Description générale
+                            </label>
+                            {{ form.description_generale }}
+                            {% if form.description_generale.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.description_generale.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Décrivez brièvement la situation qui nécessite une intervention juridique.
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <label for="{{ form.contexte_legal.id_for_label }}" class="form-label">
+                                Contexte légal
+                            </label>
+                            {{ form.contexte_legal }}
+                            {% if form.contexte_legal.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.contexte_legal.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Expliquez le contexte juridique de la situation.
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <label for="{{ form.parties_impliquees.id_for_label }}" class="form-label">
+                                Parties impliquées
+                            </label>
+                            {{ form.parties_impliquees }}
+                            {% if form.parties_impliquees.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.parties_impliquees.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Listez les personnes ou entités impliquées dans le dossier.
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <label for="{{ form.actions_deja_entreprises.id_for_label }}" class="form-label">
+                                Actions déjà entreprises
+                            </label>
+                            {{ form.actions_deja_entreprises }}
+                            {% if form.actions_deja_entreprises.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.actions_deja_entreprises.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Décrivez les démarches déjà effectuées.
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <label for="{{ form.resultat_attendu.id_for_label }}" class="form-label">
+                                Résultat attendu
+                            </label>
+                            {{ form.resultat_attendu }}
+                            {% if form.resultat_attendu.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.resultat_attendu.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Précisez le résultat que vous attendez de cette intervention.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Attachments -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary mb-3">
+                                <i class="bi bi-paperclip"></i>
+                                Pièces jointes
+                            </h6>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <label for="{{ form.pieces_jointes.id_for_label }}" class="form-label">
+                                Documents à joindre
+                            </label>
+                            {{ form.pieces_jointes }}
+                            {% if form.pieces_jointes.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.pieces_jointes.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Vous pouvez joindre plusieurs fichiers (PDF, Word, images, etc.) pour appuyer votre demande.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-send"></i> Envoyer la demande
+                                </button>
+                                <a href="{% url 'TAG_app:liste_demandes' %}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-circle"></i> Annuler
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Help Card -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-question-circle text-primary"></i>
+                    Aide
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-primary">Comment remplir ce formulaire ?</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Remplissez tous les champs obligatoires (marqués d'un *)
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Décrivez clairement votre situation
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Joignez les documents pertinents
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Précisez l'échéance souhaitée
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="mb-3">
+                    <h6 class="text-primary">Thèmes juridiques disponibles</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-1">• Droit administratif</li>
+                        <li class="mb-1">• Droit civil</li>
+                        <li class="mb-1">• Droit commercial</li>
+                        <li class="mb-1">• Droit pénal</li>
+                        <li class="mb-1">• Droit social</li>
+                        <li class="mb-1">• Droit fiscal</li>
+                        <li class="mb-1">• Droit immobilier</li>
+                        <li class="mb-1">• Droit environnemental</li>
+                        <li class="mb-1">• Droit international</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-info border-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Besoin d'aide ?</strong><br>
+                    Contactez l'équipe TAG pour toute question.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Priority Guide -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-flag text-warning"></i>
+                    Guide des priorités
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-danger me-2">Urgente</span>
+                        <small class="text-muted">Traitement immédiat requis</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-warning me-2">Haute</span>
+                        <small class="text-muted">Traitement prioritaire</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-info me-2">Moyenne</span>
+                        <small class="text-muted">Traitement normal</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-secondary me-2">Basse</span>
+                        <small class="text-muted">Traitement différé possible</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-submit form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function(e) {
+        // Show loading state
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Envoi en cours...';
+        submitBtn.disabled = true;
+    });
+    
+    // File input enhancement
+    const fileInput = document.getElementById('{{ form.pieces_jointes.id_for_label }}');
+    if (fileInput) {
+        fileInput.addEventListener('change', function() {
+            const files = this.files;
+            let totalSize = 0;
+            
+            for (let file of files) {
+                totalSize += file.size;
+            }
+            
+            // Check total file size (max 10MB)
+            if (totalSize > 10 * 1024 * 1024) {
+                alert('La taille totale des fichiers ne peut pas dépasser 10 MB.');
+                this.value = '';
+            }
+        });
+    }
+});
+</script>
+{% endblock %} 

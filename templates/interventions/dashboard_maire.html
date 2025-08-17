@@ -1,0 +1,210 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Maire - GestionJ{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête du dashboard -->
+    <div class="dashboard-header">
+        <div class="container">
+            <h1 class="dashboard-title">
+                <i class="bi bi-building"></i> Dashboard Maire
+            </h1>
+            <p class="dashboard-subtitle">
+                Gestion des demandes pour {{ commune.name }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stats-number">{{ total_demandes }}</div>
+                        <div class="stats-label">Total des demandes</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-file-text" style="font-size: 2rem; opacity: 0.8;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stats-card warning">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stats-number">{{ demandes_en_attente }}</div>
+                        <div class="stats-label">Demandes en attente</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-clock" style="font-size: 2rem; opacity: 0.8;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stats-card info">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stats-number">{{ demandes_en_examen|default:0 }}</div>
+                        <div class="stats-label">Demandes en examen</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-search" style="font-size: 2rem; opacity: 0.8;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stats-card success">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stats-number">{{ demandes_traitees }}</div>
+                        <div class="stats-label">Demandes traitées</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-check-circle" style="font-size: 2rem; opacity: 0.8;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-0">
+                                <i class="bi bi-lightning"></i> Actions rapides
+                            </h5>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <a href="{% url 'creer_demande' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Nouvelle demande
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des demandes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i> Demandes de {{ commune.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if demandes %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Titre</th>
+                                        <th>Créé par</th>
+                                        <th>Statut</th>
+                                        <th>Date de création</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for demande in demandes %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ demande.title }}</strong>
+                                        </td>
+                                        <td>
+                                            {{ demande.created_by.get_full_name|default:demande.created_by.username }}
+                                        </td>
+                                        <td>
+                                            {% if demande.status == 'submitted' %}
+                                                <span class="badge bg-warning">En attente</span>
+                                            {% elif demande.status == 'in_review' %}
+                                                <span class="badge bg-info">En examen</span>
+                                            {% elif demande.status == 'completed' %}
+                                                <span class="badge bg-success">Traité</span>
+                                            {% elif demande.status == 'draft' %}
+                                                <span class="badge bg-secondary">Brouillon</span>
+                                            {% else %}
+                                                <span class="badge bg-dark">{{ demande.get_status_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ demande.created_at|date:"d/m/Y H:i" }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'detail_demande' demande.id %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i> Voir
+                                                </a>
+                                                {% if demande.status == 'draft' %}
+                                                    <a href="{% url 'modifier_demande' demande.id %}" class="btn btn-sm btn-outline-warning">
+                                                        <i class="bi bi-pencil"></i> Modifier
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">Aucune demande pour le moment</p>
+                            <a href="{% url 'creer_demande' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Créer votre première demande
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations sur la commune -->
+    {% if commune %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Informations sur votre commune
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Détails de la commune</h6>
+                            <p><strong>Nom :</strong> {{ commune.name }}</p>
+                            <p><strong>Code INSEE :</strong> {{ commune.code_insee }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Statistiques</h6>
+                            <p><strong>Total des demandes :</strong> {{ total_demandes }}</p>
+                            <p><strong>Demandes en cours :</strong> {{ demandes_en_attente }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

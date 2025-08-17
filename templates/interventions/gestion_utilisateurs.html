@@ -1,0 +1,520 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Panneau d'administration - GestionJ{% endblock %}
+
+{% block content %}
+<!-- En-tête de la page - Exactement comme dans les captures -->
+<div class="page-header">
+    <h1 class="page-title">Panneau d'administration</h1>
+    <p class="page-subtitle">Gestion de la plateforme TAG Interventions</p>
+</div>
+
+<!-- Statistiques principales - Exactement comme dans les captures -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Utilisateurs actifs</div>
+                <div class="stat-card-value">{{ active_users }}</div>
+                <div class="stat-card-subtitle">sur {{ total_users }} total</div>
+            </div>
+            <div class="stat-card-icon default">
+                <i class="bi bi-people"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Demandes totales</div>
+                <div class="stat-card-value">{{ total_demandes }}</div>
+                <div class="stat-card-subtitle">{{ total_demandes|add:"-15" }} en attente</div>
+            </div>
+            <div class="stat-card-icon info">
+                <i class="bi bi-file-text"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Temps de réponse</div>
+                <div class="stat-card-value">2.3j</div>
+                <div class="stat-card-subtitle">moyenne mensuelle</div>
+            </div>
+            <div class="stat-card-icon success">
+                <i class="bi bi-graph-up"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Satisfaction</div>
+                <div class="stat-card-value">92%</div>
+                <div class="stat-card-subtitle">taux global</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 92%"></div>
+                </div>
+            </div>
+            <div class="stat-card-icon success">
+                <i class="bi bi-graph-up"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Onglets - Exactement comme dans les captures -->
+<div class="card">
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs">
+            <li class="nav-item">
+                <a class="nav-link active" href="#utilisateurs" data-bs-toggle="tab">Utilisateurs</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#themes" data-bs-toggle="tab">Thèmes juridiques</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#statistiques" data-bs-toggle="tab">Statistiques</a>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body">
+        <div class="tab-content">
+            <!-- Onglet Utilisateurs - Exactement comme dans les captures -->
+            <div class="tab-pane fade show active" id="utilisateurs">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="mb-1">Gestion des utilisateurs</h3>
+                        <p class="text-muted mb-0">Gérez les comptes utilisateurs et leurs permissions</p>
+                    </div>
+                    <a href="{% url 'creer_utilisateur' %}" class="btn btn-primary">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Nouvel utilisateur
+                    </a>
+                </div>
+
+                <!-- Barre de recherche - Exactement comme dans les captures -->
+                <div class="mb-4">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Rechercher un utilisateur...">
+                    </div>
+                </div>
+
+                <!-- Tableau des utilisateurs - Exactement comme dans les captures -->
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Rôle</th>
+                                <th>Commune</th>
+                                <th>Statut</th>
+                                <th>Demandes traitées</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr data-user-id="{{ user.id }}">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3">{{ user.first_name|first }}{{ user.last_name|first }}</div>
+                                        <div>
+                                            <div class="fw-semibold">{{ user.get_full_name }}</div>
+                                            <small class="text-muted">{{ user.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-role-{{ user.role }}">{{ user.get_role_display }}</span>
+                                </td>
+                                <td>{{ user.commune.name|default:"—" }}</td>
+                                <td>
+                                    <span class="badge {% if user.is_active %}badge-completed{% else %}badge-rejected{% endif %}">
+                                        {% if user.is_active %}Actif{% else %}Inactif{% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ user.requests.count }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'modifier_utilisateur' user.id %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" 
+                                                   {% if user.is_active %}checked{% endif %}
+                                                   data-user-id="{{ user.id }}"
+                                                   class="toggle-user-status"
+                                                   {% if user == request.user %}disabled{% endif %}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <button class="btn btn-sm btn-outline-danger delete-user-btn" 
+                                                data-user-id="{{ user.id }}"
+                                                data-username="{{ user.username }}"
+                                                {% if user == request.user %}disabled{% endif %}
+                                                title="Supprimer">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                    Aucun utilisateur trouvé
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Onglet Thèmes juridiques - Exactement comme dans les captures -->
+            <div class="tab-pane fade" id="themes">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="mb-1">Thèmes juridiques</h3>
+                        <p class="text-muted mb-0">Gestion des thèmes juridiques disponibles</p>
+                    </div>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Nouveau thème
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Nom du thème</th>
+                                <th>Description</th>
+                                <th>Demandes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">Droit administratif</div>
+                                </td>
+                                <td>
+                                    <small class="text-muted">Questions relatives à l'administration publique</small>
+                                </td>
+                                <td>23</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">Droit civil</div>
+                                </td>
+                                <td>
+                                    <small class="text-muted">Litiges entre particuliers</small>
+                                </td>
+                                <td>15</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">Droit environnemental</div>
+                                </td>
+                                <td>
+                                    <small class="text-muted">Protection de l'environnement</small>
+                                </td>
+                                <td>8</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Onglet Statistiques - Exactement comme dans les captures -->
+            <div class="tab-pane fade" id="statistiques">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="mb-1">Statistiques détaillées</h3>
+                        <p class="text-muted mb-0">Analyse des performances de la plateforme</p>
+                    </div>
+                    <button class="btn btn-outline-primary">
+                        <i class="bi bi-download me-2"></i>
+                        Exporter
+                    </button>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">Demandes par mois</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="text-center py-4">
+                                    <i class="bi bi-graph-up fs-1 text-muted"></i>
+                                    <p class="text-muted mt-2">Graphique des demandes par mois</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">Répartition par commune</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="text-center py-4">
+                                    <i class="bi bi-pie-chart fs-1 text-muted"></i>
+                                    <p class="text-muted mt-2">Répartition des demandes par commune</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Styles spécifiques pour la gestion des utilisateurs - Exactement comme dans les captures */
+.avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: var(--primary-color);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    color: var(--text-secondary);
+    font-weight: 500;
+    padding: 0.75rem 1rem;
+    border-radius: 0;
+    transition: all 0.2s ease;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--primary-color);
+    background: none;
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--text-primary);
+    background: none;
+}
+
+.btn-group {
+    gap: 0.25rem;
+}
+
+/* Styles pour les graphiques placeholder */
+.card-body .bi-graph-up,
+.card-body .bi-pie-chart {
+    opacity: 0.3;
+}
+
+/* Styles pour les messages de notification */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1050;
+}
+
+.toast {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.toast-success {
+    border-left: 4px solid #20c997;
+}
+
+.toast-error {
+    border-left: 4px solid #dc3545;
+}
+</style>
+
+<!-- Container pour les notifications -->
+<div class="toast-container"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion du toggle de statut utilisateur
+    document.querySelectorAll('.toggle-user-status').forEach(function(toggle) {
+        toggle.addEventListener('change', function() {
+            const userId = this.dataset.userId;
+            const isChecked = this.checked;
+            
+            // Désactiver le toggle pendant la requête
+            this.disabled = true;
+            
+            fetch(`/admin/utilisateurs/${userId}/toggle-status/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Mettre à jour l'interface
+                    const row = this.closest('tr');
+                    const statusBadge = row.querySelector('td:nth-child(4) .badge');
+                    
+                    if (data.is_active) {
+                        statusBadge.className = 'badge badge-completed';
+                        statusBadge.textContent = 'Actif';
+                    } else {
+                        statusBadge.className = 'badge badge-rejected';
+                        statusBadge.textContent = 'Inactif';
+                    }
+                    
+                    showToast(data.message, 'success');
+                } else {
+                    // Remettre le toggle dans son état précédent
+                    this.checked = !isChecked;
+                    showToast(data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                this.checked = !isChecked;
+                showToast('Erreur lors de la modification du statut', 'error');
+            })
+            .finally(() => {
+                this.disabled = false;
+            });
+        });
+    });
+    
+    // Gestion de la suppression d'utilisateur
+    document.querySelectorAll('.delete-user-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const username = this.dataset.username;
+            
+            if (confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${username}" ?`)) {
+                // Désactiver le bouton pendant la requête
+                this.disabled = true;
+                
+                fetch(`/admin/utilisateurs/${userId}/delete/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json',
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Supprimer la ligne du tableau
+                        const row = this.closest('tr');
+                        row.remove();
+                        showToast(data.message, 'success');
+                    } else {
+                        showToast(data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    showToast('Erreur lors de la suppression', 'error');
+                })
+                .finally(() => {
+                    this.disabled = false;
+                });
+            }
+        });
+    });
+    
+    // Fonction pour afficher les notifications
+    function showToast(message, type) {
+        const toastContainer = document.querySelector('.toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type} show`;
+        toast.innerHTML = `
+            <div class="toast-header">
+                <strong class="me-auto">${type === 'success' ? 'Succès' : 'Erreur'}</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body">
+                ${message}
+            </div>
+        `;
+        
+        toastContainer.appendChild(toast);
+        
+        // Supprimer la notification après 5 secondes
+        setTimeout(() => {
+            toast.remove();
+        }, 5000);
+    }
+    
+    // Token CSRF récupéré depuis le template
+    const csrfToken = '{{ csrf_token }}';
+    
+    // Fonction pour récupérer le token CSRF depuis les cookies (fallback)
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue || csrfToken;
+    }
+});
+</script>
+{% endblock %} 

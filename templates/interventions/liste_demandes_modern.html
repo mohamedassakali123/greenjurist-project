@@ -1,0 +1,186 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Demandes d'Intervention - GestionJ{% endblock %}
+
+{% block content %}
+<!-- En-tête de la page - Exactement comme dans les captures -->
+<div class="page-header">
+    <h1 class="page-title">Demandes d'Intervention</h1>
+    <p class="page-subtitle">Gérez toutes les demandes d'intervention juridique</p>
+</div>
+
+<!-- Filtres - Exactement comme dans les captures -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Filtres</h2>
+    </div>
+    <div class="card-body">
+        <form method="get" class="filters-form">
+            <div class="filter-group">
+                <label for="search" class="filter-label">Recherche</label>
+                <input type="text" class="filter-input" id="search" name="search" 
+                       value="{{ current_filters.search }}" placeholder="Rechercher...">
+            </div>
+            <div class="filter-group">
+                <label for="status" class="filter-label">Statut</label>
+                <select class="filter-input" id="status" name="status">
+                    <option value="">Tous les statuts</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if current_filters.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="commune" class="filter-label">Commune</label>
+                <select class="filter-input" id="commune" name="commune">
+                    <option value="">Toutes les communes</option>
+                    {% for commune in communes %}
+                    <option value="{{ commune.id }}" {% if current_filters.commune == commune.id|stringformat:"s" %}selected{% endif %}>
+                        {{ commune.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Résultats - Exactement comme dans les captures -->
+<div class="card">
+    <div class="card-header">
+        <div class="results-header">
+            <h2 class="card-title">Résultats ({{ demandes.paginator.count }})</h2>
+            <div class="results-count">
+                {{ demandes.paginator.count }} demande(s) trouvée(s)
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if demandes %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="col-subject">Objet</th>
+                        <th class="col-municipality">Commune</th>
+                        <th class="col-requester">Demandeur</th>
+                        <th class="col-status">Statut</th>
+                        <th class="col-date">Date</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for demande in demandes %}
+                    <tr>
+                        <td class="col-subject">
+                            <div>
+                                <div class="fw-semibold">{{ demande.title }}</div>
+                                <small class="text-muted">
+                                    {% if demande.theme %}
+                                        {{ demande.theme.name }}
+                                    {% else %}
+                                        Droit général
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </td>
+                        <td class="col-municipality">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-geo-alt icon icon-location"></i>
+                                <span>{{ demande.commune.name }}</span>
+                            </div>
+                        </td>
+                        <td class="col-requester">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-person icon icon-person"></i>
+                                <span>{{ demande.created_by.get_full_name|default:demande.created_by.username }}</span>
+                            </div>
+                        </td>
+                        <td class="col-status">
+                            {% if demande.status == 'draft' %}
+                                <span class="badge badge-draft">Brouillon</span>
+                            {% elif demande.status == 'submitted' %}
+                                <span class="badge badge-pending">En attente</span>
+                            {% elif demande.status == 'in_review' %}
+                                <span class="badge badge-processing">En cours</span>
+                            {% elif demande.status == 'completed' %}
+                                <span class="badge badge-completed">Terminé</span>
+                            {% elif demande.status == 'archived' %}
+                                <span class="badge badge-draft">Archivé</span>
+                            {% elif demande.status == 'rejected' %}
+                                <span class="badge badge-rejected">Rejetée</span>
+                            {% endif %}
+                        </td>
+                        <td class="col-date">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-calendar icon icon-calendar"></i>
+                                <span>{{ demande.created_at|date:"d/m/Y" }}</span>
+                            </div>
+                        </td>
+                        <td class="col-actions">
+                            <a href="{% url 'detail_demande' demande.id %}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-eye"></i>
+                                Voir
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox empty-state-icon"></i>
+            <h3 class="empty-state-title">Aucune demande trouvée</h3>
+            <p class="empty-state-text">Aucune demande ne correspond à vos critères de recherche.</p>
+            {% if user.role in 'mayor,secretary,admin' %}
+            <a href="{% url 'creer_demande' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>
+                Créer une demande
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if demandes.has_other_pages %}
+<nav aria-label="Pagination des demandes" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if demandes.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ demandes.previous_page_number }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in demandes.paginator.page_range %}
+        {% if demandes.number == num %}
+        <li class="page-item active">
+            <span class="page-link">{{ num }}</span>
+        </li>
+        {% elif num > demandes.number|add:'-3' and num < demandes.number|add:'3' %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ num }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        {% if demandes.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ demandes.next_page_number }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %} 
+
+

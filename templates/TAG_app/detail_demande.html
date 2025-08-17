@@ -1,0 +1,281 @@
+{% extends 'TAG_app/base.html' %}
+
+{% block title %}Détail de la Demande - TAG Greenland{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'TAG_app:liste_demandes' %}">
+                                <i class="bi bi-list-ul"></i> Demandes
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            Détail #{{ demande.id }}
+                        </li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-0">{{ demande.objet }}</h1>
+            </div>
+            <div class="btn-group" role="group">
+                {% if demande.peut_etre_repondue_par(user) and demande.statut != 'traitee' %}
+                <a href="{% url 'TAG_app:repondre_demande' demande.id %}" class="btn btn-success">
+                    <i class="bi bi-reply"></i> Répondre
+                </a>
+                {% endif %}
+                <a href="{% url 'TAG_app:liste_demandes' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Request Status Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info border-0 shadow-sm">
+            <div class="d-flex align-items-center">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-info-circle fs-4"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h6 class="alert-heading mb-1">Statut de la demande</h6>
+                    <div class="d-flex align-items-center">
+                        {% if demande.statut == 'en_attente' %}
+                            <span class="badge bg-warning me-2">En attente</span>
+                            <span class="text-muted">En attente d'assignation à un juriste</span>
+                        {% elif demande.statut == 'en_cours' %}
+                            <span class="badge bg-info me-2">En cours</span>
+                            <span class="text-muted">En cours de traitement par {{ demande.juriste_assigne.get_full_name }}</span>
+                        {% elif demande.statut == 'traitee' %}
+                            <span class="badge bg-success me-2">Traitée</span>
+                            <span class="text-muted">Demande traitée le {{ demande.date_reponse|date:"d/m/Y à H:i" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="row">
+    <!-- Request Details -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-file-text text-primary"></i>
+                    Détails de la demande
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Objet</label>
+                        <p class="mb-0">{{ demande.objet }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Commune</label>
+                        <p class="mb-0">{{ demande.commune.nom }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Thème juridique</label>
+                        <p class="mb-0">{{ demande.get_theme_juridique_display }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Priorité</label>
+                        <p class="mb-0">
+                            {% if demande.priorite == 'urgente' %}
+                                <span class="badge bg-danger">Urgente</span>
+                            {% elif demande.priorite == 'haute' %}
+                                <span class="badge bg-warning">Haute</span>
+                            {% elif demande.priorite == 'moyenne' %}
+                                <span class="badge bg-info">Moyenne</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Basse</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Échéance souhaitée</label>
+                        <p class="mb-0">{{ demande.echeance_souhaitee|date:"d/m/Y" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Date de création</label>
+                        <p class="mb-0">{{ demande.date_creation|date:"d/m/Y à H:i" }}</p>
+                    </div>
+                </div>
+                
+                {% if demande.description_generale %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Description générale</label>
+                    <p class="mb-0">{{ demande.description_generale|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                {% if demande.contexte_legal %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Contexte légal</label>
+                    <p class="mb-0">{{ demande.contexte_legal|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                {% if demande.parties_impliquees %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Parties impliquées</label>
+                    <p class="mb-0">{{ demande.parties_impliquees|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                {% if demande.actions_deja_entreprises %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Actions déjà entreprises</label>
+                    <p class="mb-0">{{ demande.actions_deja_entreprises|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                {% if demande.resultat_attendu %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Résultat attendu</label>
+                    <p class="mb-0">{{ demande.resultat_attendu|linebreaks }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Legal Response -->
+        {% if demande.reponse_juridique %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-chat-dots text-success"></i>
+                    Réponse juridique
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Juriste</label>
+                    <p class="mb-0">{{ demande.juriste_assigne.get_full_name }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Date de réponse</label>
+                    <p class="mb-0">{{ demande.date_reponse|date:"d/m/Y à H:i" }}</p>
+                </div>
+                <div>
+                    <label class="form-label fw-bold">Réponse</label>
+                    <div class="bg-light p-3 rounded">
+                        {{ demande.reponse_juridique|linebreaks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Attachments -->
+        {% if demande.pieces_jointes.all %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-paperclip text-primary"></i>
+                    Pièces jointes
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for piece in demande.pieces_jointes.all %}
+                    <div class="col-md-6 mb-2">
+                        <div class="d-flex align-items-center p-2 border rounded">
+                            <i class="bi bi-file-earmark me-2 text-primary"></i>
+                            <div class="flex-grow-1">
+                                <small class="d-block text-muted">{{ piece.nom_original }}</small>
+                                <small class="text-muted">{{ piece.taille|filesizeformat }}</small>
+                            </div>
+                            <a href="{{ piece.fichier.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                <i class="bi bi-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Request Info -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle text-primary"></i>
+                    Informations
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Demandeur</label>
+                    <p class="mb-0">{{ demande.demandeur.get_full_name }}</p>
+                    <small class="text-muted">{{ demande.demandeur.email }}</small>
+                </div>
+                
+                {% if demande.juriste_assigne %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Juriste assigné</label>
+                    <p class="mb-0">{{ demande.juriste_assigne.get_full_name }}</p>
+                    <small class="text-muted">{{ demande.juriste_assigne.email }}</small>
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Dernière modification</label>
+                    <p class="mb-0">{{ demande.date_modification|date:"d/m/Y à H:i" }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-gear text-primary"></i>
+                    Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if demande.peut_etre_repondue_par(user) and demande.statut != 'traitee' %}
+                    <a href="{% url 'TAG_app:repondre_demande' demande.id %}" class="btn btn-success">
+                        <i class="bi bi-reply"></i> Répondre
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{% url 'TAG_app:liste_demandes' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Retour à la liste
+                    </a>
+                    
+                    {% if user.is_admin %}
+                    <button type="button" class="btn btn-outline-danger" onclick="printDemande()">
+                        <i class="bi bi-printer"></i> Imprimer
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function printDemande() {
+    window.print();
+}
+</script>
+{% endblock %} 

@@ -1,0 +1,89 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Communes - GestionJ{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-building text-primary"></i> Gestion des Communes
+                    </h1>
+                    <p class="text-muted mb-0">Administration des communes du Groenland</p>
+                </div>
+                <div>
+                    <a href="{% url 'creer_commune' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Nouvelle commune
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des communes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i> Communes enregistrées
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if communes %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nom de la commune</th>
+                                        <th>Code INSEE</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for commune in communes %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ commune.name }}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">
+                                                {{ commune.code_insee }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'detail_commune' commune.id %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i> Voir
+                                                </a>
+                                                <a href="{% url 'modifier_commune' commune.id %}" class="btn btn-sm btn-outline-warning">
+                                                    <i class="bi bi-pencil"></i> Modifier
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-building text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">Aucune commune enregistrée</p>
+                            <a href="{% url 'creer_commune' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Créer la première commune
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

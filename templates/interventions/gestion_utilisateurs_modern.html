@@ -1,0 +1,309 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Panneau d'administration - GestionJ{% endblock %}
+
+{% block content %}
+<!-- En-tête de la page -->
+<div class="page-header">
+    <h1 class="page-title">Panneau d'administration</h1>
+    <p class="page-subtitle">Gestion de la plateforme TAG Interventions</p>
+</div>
+
+<!-- Statistiques principales -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Utilisateurs actifs</div>
+                <div class="stat-card-value">22</div>
+                <div class="stat-card-subtitle">sur 24 total</div>
+            </div>
+            <div class="stat-card-icon default">
+                <i class="bi bi-people"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Demandes totales</div>
+                <div class="stat-card-value">89</div>
+                <div class="stat-card-subtitle">15 en attente</div>
+            </div>
+            <div class="stat-card-icon info">
+                <i class="bi bi-file-text"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Temps de réponse</div>
+                <div class="stat-card-value">2.3j</div>
+                <div class="stat-card-subtitle">moyenne mensuelle</div>
+            </div>
+            <div class="stat-card-icon success">
+                <i class="bi bi-graph-up"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Satisfaction</div>
+                <div class="stat-card-value">92%</div>
+                <div class="stat-card-subtitle">taux global</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 92%"></div>
+                </div>
+            </div>
+            <div class="stat-card-icon success">
+                <i class="bi bi-graph-up"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Onglets -->
+<div class="card">
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs">
+            <li class="nav-item">
+                <a class="nav-link active" href="#utilisateurs" data-bs-toggle="tab">Utilisateurs</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#themes" data-bs-toggle="tab">Thèmes juridiques</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#statistiques" data-bs-toggle="tab">Statistiques</a>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body">
+        <div class="tab-content">
+            <!-- Onglet Utilisateurs -->
+            <div class="tab-pane fade show active" id="utilisateurs">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="mb-1">Gestion des utilisateurs</h3>
+                        <p class="text-muted mb-0">Gérez les comptes utilisateurs et leurs permissions</p>
+                    </div>
+                    <a href="{% url 'creer_utilisateur' %}" class="btn btn-primary">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Nouvel utilisateur
+                    </a>
+                </div>
+
+                <!-- Barre de recherche -->
+                <div class="mb-4">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Rechercher un utilisateur...">
+                    </div>
+                </div>
+
+                <!-- Tableau des utilisateurs -->
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Rôle</th>
+                                <th>Commune</th>
+                                <th>Statut</th>
+                                <th>Demandes traitées</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3">MD</div>
+                                        <div>
+                                            <div class="fw-semibold">Marie Dubois</div>
+                                            <small class="text-muted">marie.dubois@tag.gl</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-role-jurist">juriste</span>
+                                </td>
+                                <td>—</td>
+                                <td>
+                                    <span class="badge badge-completed">Actif</span>
+                                </td>
+                                <td>45</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3">EH</div>
+                                        <div>
+                                            <div class="fw-semibold">Erik Hansen</div>
+                                            <small class="text-muted">erik.hansen@nuuk.gl</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-role-secretary">secretaire</span>
+                                </td>
+                                <td>Nuuk</td>
+                                <td>
+                                    <span class="badge badge-completed">Actif</span>
+                                </td>
+                                <td>8</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3">AP</div>
+                                        <div>
+                                            <div class="fw-semibold">Anna Petersen</div>
+                                            <small class="text-muted">anna.petersen@ilulissat.gl</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-role-mayor">maire</span>
+                                </td>
+                                <td>Ilulissat</td>
+                                <td>
+                                    <span class="badge badge-completed">Actif</span>
+                                </td>
+                                <td>12</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3">LO</div>
+                                        <div>
+                                            <div class="fw-semibold">Lars Olsen</div>
+                                            <small class="text-muted">lars.olsen@sisimiut.gl</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-role-secretary">secretaire</span>
+                                </td>
+                                <td>Sisimiut</td>
+                                <td>
+                                    <span class="badge badge-rejected">Inactif</span>
+                                </td>
+                                <td>3</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Onglet Thèmes juridiques -->
+            <div class="tab-pane fade" id="themes">
+                <h3>Thèmes juridiques</h3>
+                <p class="text-muted">Gestion des thèmes juridiques disponibles</p>
+            </div>
+
+            <!-- Onglet Statistiques -->
+            <div class="tab-pane fade" id="statistiques">
+                <h3>Statistiques</h3>
+                <p class="text-muted">Statistiques détaillées de la plateforme</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: var(--primary-color);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    color: var(--text-secondary);
+    font-weight: 500;
+    padding: 0.75rem 1rem;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--primary-color);
+    background: none;
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.btn-group {
+    gap: 0.25rem;
+}
+</style>
+{% endblock %}
+

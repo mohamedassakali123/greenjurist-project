@@ -1,0 +1,164 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Juriste - TAG Interventions{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard-modern.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Section de bienvenue -->
+    <div class="welcome-section">
+        <div class="welcome-card">
+            <h1 class="welcome-title">Bonjour, {{ user.get_full_name|default:user.username }}</h1>
+            <p class="welcome-subtitle">Voici un aperçu de vos interventions juridiques</p>
+        </div>
+    </div>
+
+    <!-- Cartes de statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-card-content">
+                <div class="stat-card-value">{{ stats.total_demandes }}</div>
+                <div class="stat-card-title">Total Demandes</div>
+                <div class="stat-card-subtitle">Demandes visibles pour traitement</div>
+            </div>
+            <div class="stat-card-icon">
+                <i class="bi bi-file-text"></i>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-content">
+                <div class="stat-card-value">{{ stats.en_attente }}</div>
+                <div class="stat-card-title">En Attente</div>
+                <div class="stat-card-subtitle">Nécessitent votre attention</div>
+            </div>
+            <div class="stat-card-icon">
+                <i class="bi bi-clock"></i>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-content">
+                <div class="stat-card-value">{{ stats.terminees }}</div>
+                <div class="stat-card-title">Terminées</div>
+                <div class="stat-card-subtitle">Ce mois-ci</div>
+            </div>
+            <div class="stat-card-icon success">
+                <i class="bi bi-check-circle"></i>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-content">
+                <div class="stat-card-value">{{ stats.satisfaction }}%</div>
+                <div class="stat-card-title">Satisfaction</div>
+                <div class="stat-card-progress">
+                    <div class="progress-bar" style="width: {{ stats.satisfaction }}%"></div>
+                </div>
+            </div>
+            <div class="stat-card-icon">
+                <i class="bi bi-graph-up"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section demandes récentes -->
+    <div class="recent-demands-section">
+        <div class="content-card">
+            <div class="content-card-header">
+                <h2 class="content-card-title">Demandes Récentes</h2>
+                <p class="content-card-subtitle">Les dernières demandes d'intervention nécessitant votre attention</p>
+            </div>
+            <div class="content-card-body">
+                {% if demandes_recentes %}
+                    <div class="demands-list">
+                        {% for demande in demandes_recentes %}
+                        <div class="demand-item">
+                            <div class="demand-icon">
+                                <i class="bi bi-file-text"></i>
+                            </div>
+                            <div class="demand-content">
+                                <div class="demand-title">{{ demande.title }}</div>
+                                <div class="demand-details">{{ demande.commune.name }} • {{ demande.created_at|date:"d/m/Y" }}</div>
+                            </div>
+                            <div class="demand-status">
+                                {% if demande.status == 'submitted' %}
+                                    <span class="status-badge pending">En attente</span>
+                                {% elif demande.status == 'in_review' %}
+                                    <span class="status-badge in-progress">En cours</span>
+                                {% elif demande.status == 'completed' %}
+                                    <span class="status-badge completed">Terminée</span>
+                                {% else %}
+                                    <span class="status-badge pending">En attente</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="view-all-button">
+                        <a href="{% url 'liste_demandes' %}" class="btn-view-all">
+                            Voir toutes les demandes
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p>Aucune demande récente</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Section actions rapides -->
+    <div class="quick-actions-section">
+        <div class="content-card">
+            <div class="content-card-header">
+                <h2 class="content-card-title">Actions Rapides</h2>
+            </div>
+            <div class="content-card-body">
+                <div class="actions-grid">
+                    <a href="{% url 'liste_demandes' %}" class="action-card">
+                        <div class="action-icon">
+                            <i class="bi bi-file-text"></i>
+                        </div>
+                        <div class="action-text">Consulter les demandes</div>
+                    </a>
+                    
+                    <a href="{% url 'creer_demande' %}" class="action-card">
+                        <div class="action-icon">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                        <div class="action-text">Planifier une intervention</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animation des cartes au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.stat-card, .content-card');
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.animation = `fadeIn 0.6s ease-out ${index * 0.1}s forwards`;
+        }, 0);
+    });
+});
+</script>
+{% endblock %}
+
+
+
+
+

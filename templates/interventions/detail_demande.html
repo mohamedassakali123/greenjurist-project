@@ -1,0 +1,168 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Détail de la Demande - GestionJ{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-file-text text-primary"></i> Détail de la Demande
+                    </h1>
+                    <p class="text-muted mb-0">{{ demande.title }}</p>
+                </div>
+                <div>
+                    <a href="{% url 'liste_demandes' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Informations principales -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Informations de la demande
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Titre</h6>
+                            <p class="mb-3">{{ demande.title }}</p>
+                            
+                            <h6>Description</h6>
+                            <p class="mb-3">{{ demande.description|linebreaks }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Statut</h6>
+                            <p class="mb-3">
+                                {% if demande.status == 'submitted' %}
+                                    <span class="badge bg-warning">En attente</span>
+                                {% elif demande.status == 'in_review' %}
+                                    <span class="badge bg-info">En examen</span>
+                                {% elif demande.status == 'completed' %}
+                                    <span class="badge bg-success">Traité</span>
+                                {% elif demande.status == 'draft' %}
+                                    <span class="badge bg-secondary">Brouillon</span>
+                                {% elif demande.status == 'archived' %}
+                                    <span class="badge bg-dark">Archivé</span>
+                                {% else %}
+                                    <span class="badge bg-dark">{{ demande.get_status_display }}</span>
+                                {% endif %}
+                            </p>
+                            
+                            <h6>Commune</h6>
+                            <p class="mb-3">
+                                <i class="bi bi-building"></i> {{ demande.commune.name }}
+                            </p>
+                            
+                            <h6>Créé par</h6>
+                            <p class="mb-3">
+                                <i class="bi bi-person"></i> {{ demande.created_by.get_full_name|default:demande.created_by.username }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions et métadonnées -->
+        <div class="col-lg-4">
+            <!-- Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-tools"></i> Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if user.role == 'jurist' and demande.status == 'submitted' %}
+                            <a href="{% url 'repondre_demande' demande.id %}" class="btn btn-success">
+                                <i class="bi bi-reply"></i> Répondre à la demande
+                            </a>
+                        {% endif %}
+                        
+                        {% if user.role == 'secretary' or user.role == 'admin' %}
+                            {% if demande.status == 'draft' or demande.status == 'submitted' %}
+                                <a href="{% url 'modifier_demande' demande.id %}" class="btn btn-warning">
+                                    <i class="bi bi-pencil"></i> Modifier la demande
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                        
+                        <a href="{% url 'liste_demandes' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Métadonnées -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock"></i> Métadonnées
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6>Date de création</h6>
+                        <p class="text-muted mb-0">
+                            {{ demande.created_at|date:"d/m/Y à H:i" }}
+                        </p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6>Dernière modification</h6>
+                        <p class="text-muted mb-0">
+                            {{ demande.updated_at|date:"d/m/Y à H:i" }}
+                        </p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6>ID de la demande</h6>
+                        <p class="text-muted mb-0">
+                            #{{ demande.id }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historique des actions (si disponible) -->
+    {% if demande.status == 'completed' %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-check-circle text-success"></i> Demande traitée
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i>
+                        <strong>Cette demande a été traitée avec succès.</strong>
+                        <br>
+                        <small class="text-muted">
+                            Traitée le {{ demande.updated_at|date:"d/m/Y à H:i" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

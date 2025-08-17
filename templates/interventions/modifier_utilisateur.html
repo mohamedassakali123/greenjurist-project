@@ -1,0 +1,355 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Modifier {{ user.username }} - GestionJ{% endblock %}
+
+{% block content %}
+<!-- En-tête de la page - Exactement comme dans les captures -->
+<div class="page-header">
+    <div class="d-flex align-items-center">
+        <a href="{% url 'gestion_utilisateurs' %}" class="btn btn-outline-secondary me-3">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="page-title">Modifier {{ user.username }}</h1>
+            <p class="page-subtitle">Modifiez les informations de l'utilisateur</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Formulaire principal - Exactement comme dans les captures -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i class="bi bi-person-gear me-2"></i>
+                    Informations de l'utilisateur
+                </h2>
+            </div>
+            <div class="card-body">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Nom d'utilisateur -->
+                    <div class="mb-4">
+                        <label for="{{ form.username.id_for_label }}" class="form-label">
+                            <i class="bi bi-person me-2"></i>
+                            Nom d'utilisateur *
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.username.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-4">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">
+                            <i class="bi bi-envelope me-2"></i>
+                            Adresse email *
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.email.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Prénom -->
+                    <div class="mb-4">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                            <i class="bi bi-person-badge me-2"></i>
+                            Prénom
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.first_name.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Nom -->
+                    <div class="mb-4">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                            <i class="bi bi-person-badge me-2"></i>
+                            Nom
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.last_name.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Rôle -->
+                    <div class="mb-4">
+                        <label for="{{ form.role.id_for_label }}" class="form-label">
+                            <i class="bi bi-shield me-2"></i>
+                            Rôle *
+                        </label>
+                        {{ form.role }}
+                        {% if form.role.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.role.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Commune -->
+                    <div class="mb-4">
+                        <label for="{{ form.commune.id_for_label }}" class="form-label">
+                            <i class="bi bi-geo-alt me-2"></i>
+                            Commune
+                        </label>
+                        {{ form.commune }}
+                        {% if form.commune.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.commune.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">Requis pour les maires et secrétaires</div>
+                    </div>
+
+                    <!-- Statut actif -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                <i class="bi bi-toggle-on me-2"></i>
+                                Utilisateur actif
+                            </label>
+                        </div>
+                        {% if form.is_active.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.is_active.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">Décochez pour désactiver temporairement l'utilisateur</div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Enregistrer les modifications
+                        </button>
+                        <a href="{% url 'gestion_utilisateurs' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-2"></i>
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar - Exactement comme dans les captures -->
+    <div class="col-lg-4">
+        <!-- Informations utilisateur -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Informations actuelles
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="avatar me-3">
+                        {{ user.first_name|first }}{{ user.last_name|first }}
+                    </div>
+                    <div>
+                        <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
+                        <div class="text-muted small">{{ user.email }}</div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="fw-semibold">Rôle actuel</div>
+                    <span class="badge badge-role-{{ user.role }}">{{ user.get_role_display }}</span>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="fw-semibold">Commune</div>
+                    <div class="text-muted small">
+                        {% if user.commune %}
+                            {{ user.commune.name }}
+                        {% else %}
+                            Aucune commune assignée
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="fw-semibold">Statut</div>
+                    <span class="badge {% if user.is_active %}badge-completed{% else %}badge-rejected{% endif %}">
+                        {% if user.is_active %}Actif{% else %}Inactif{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-lightning me-2"></i>
+                    Actions rapides
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-warning btn-sm" onclick="resetPassword({{ user.id }})">
+                        <i class="bi bi-key me-2"></i>
+                        Réinitialiser le mot de passe
+                    </button>
+                    {% if user != request.user %}
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteUser({{ user.id }})">
+                            <i class="bi bi-trash me-2"></i>
+                            Supprimer l'utilisateur
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Styles spécifiques pour le formulaire - Exactement comme dans les captures */
+.form-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.form-control, .form-select {
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    background-color: var(--bg-secondary);
+    transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    outline: none;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.form-check-input {
+    width: 1.2rem;
+    height: 1.2rem;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--bg-secondary);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.form-check-label {
+    color: var(--text-primary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+}
+
+.form-text {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+.invalid-feedback {
+    font-size: 0.75rem;
+    color: var(--danger-color);
+    margin-top: 0.25rem;
+}
+
+/* Avatar avec icône */
+.avatar i {
+    font-size: 1rem;
+}
+</style>
+
+<script>
+function resetPassword(userId) {
+    if (confirm('Êtes-vous sûr de vouloir réinitialiser le mot de passe de cet utilisateur ?')) {
+        fetch(`/admin/utilisateurs/${userId}/reset-password/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Nouveau mot de passe : ${data.new_password}\n\nCopiez ce mot de passe et communiquez-le à l'utilisateur.`);
+            } else {
+                alert('Erreur : ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors de la réinitialisation du mot de passe');
+        });
+    }
+}
+
+function deleteUser(userId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.')) {
+        fetch(`/admin/utilisateurs/${userId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '{% url "gestion_utilisateurs" %}';
+            } else {
+                alert('Erreur : ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors de la suppression');
+        });
+    }
+}
+</script>
+{% endblock %}
+
+
+

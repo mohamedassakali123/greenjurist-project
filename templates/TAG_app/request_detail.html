@@ -1,0 +1,194 @@
+{% extends 'TAG_app/base.html' %}
+{% load static %}
+
+{% block title %}Détail de la demande - {{ request.titre }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">{{ request.titre }}</h1>
+                <div>
+                    {% if user.is_jurist or user.is_admin %}
+                        <a href="{% url 'TAG_app:request_respond' request.pk %}" class="btn btn-primary">
+                            <i class="bi bi-reply"></i> Répondre
+                        </a>
+                    {% endif %}
+                    {% if user.is_admin or request.creator == user %}
+                        <a href="{% url 'TAG_app:request_update' request.pk %}" class="btn btn-outline-primary">
+                            <i class="bi bi-pencil"></i> Modifier
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'TAG_app:request_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Retour
+                    </a>
+                </div>
+            </div>
+
+            <!-- Status and Priority Badges -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <span class="badge status-{{ request.status|lower }} fs-6">{{ request.get_status_display }}</span>
+                    <span class="badge priority-{{ request.priority|lower }} fs-6">{{ request.get_priority_display }}</span>
+                    {% if request.is_urgent %}
+                        <span class="badge bg-danger fs-6">Urgent</span>
+                    {% endif %}
+                    {% if request.is_draft %}
+                        <span class="badge bg-warning text-dark fs-6">Brouillon</span>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 text-end">
+                    <small class="text-muted">
+                        Créé le {{ request.created_at|date:"d/m/Y à H:i" }}
+                        {% if request.updated_at != request.created_at %}
+                            <br>Modifié le {{ request.updated_at|date:"d/m/Y à H:i" }}
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Request Details -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Détails de la demande</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <strong>Objet:</strong><br>
+                                    {{ request.objet }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Thème juridique:</strong><br>
+                                    {{ request.theme.nom }}
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <strong>Commune:</strong><br>
+                                    {{ request.commune.nom }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Échéance:</strong><br>
+                                    {% if request.deadline %}
+                                        {{ request.deadline|date:"d/m/Y" }}
+                                    {% else %}
+                                        <span class="text-muted">Non définie</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Description:</strong><br>
+                                {{ request.description|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Jurist Response -->
+                    {% if request.jurist_response %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Réponse juridique</h5>
+                        </div>
+                        <div class="card-body">
+                            {{ request.jurist_response|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Attachments -->
+                    {% if request.attachments.all %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Pièces jointes</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for attachment in request.attachments.all %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="d-flex align-items-center p-2 border rounded">
+                                        <i class="bi bi-file-earmark me-2"></i>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold">{{ attachment.original_name }}</div>
+                                            <small class="text-muted">{{ attachment.size|filesizeformat }}</small>
+                                        </div>
+                                        <a href="{% url 'TAG_app:download_attachment' attachment.id %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-lg-4">
+                    <!-- Request Info -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Informations</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <strong>Créateur:</strong><br>
+                                {{ request.creator.get_full_name }}
+                            </div>
+                            {% if request.assigned_jurist %}
+                            <div class="mb-3">
+                                <strong>Juriste assigné:</strong><br>
+                                {{ request.assigned_jurist.get_full_name }}
+                            </div>
+                            {% endif %}
+                            <div class="mb-3">
+                                <strong>Statut:</strong><br>
+                                <span class="badge status-{{ request.status|lower }}">{{ request.get_status_display }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Priorité:</strong><br>
+                                <span class="badge priority-{{ request.priority|lower }}">{{ request.get_priority_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History -->
+                    {% if request.history.all %}
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Historique</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                {% for entry in request.history.all %}
+                                <div class="timeline-item">
+                                    <div class="timeline-marker"></div>
+                                    <div class="timeline-content">
+                                        <div class="fw-bold">{{ entry.action }}</div>
+                                        <small class="text-muted">
+                                            {{ entry.performed_by.get_full_name }} - 
+                                            {{ entry.timestamp|date:"d/m/Y H:i" }}
+                                        </small>
+                                        {% if entry.comment %}
+                                        <div class="mt-1">{{ entry.comment }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
+ 
+ 

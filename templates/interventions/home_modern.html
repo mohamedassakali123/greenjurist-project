@@ -1,0 +1,299 @@
+{% extends 'interventions/base.html' %}
+{% load static %}
+
+{% block title %}Accueil - GestionJ{% endblock %}
+
+{% block content %}
+<!-- En-tête de la page - Exactement comme dans les captures -->
+<div class="page-header">
+    <h1 class="page-title">Bienvenue sur GestionJ</h1>
+    <p class="page-subtitle">Plateforme de gestion des interventions juridiques</p>
+</div>
+
+<!-- Statistiques principales - Exactement comme dans les captures -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Demandes Total</div>
+                <div class="stat-card-value">{{ stats.total_demandes|default:"0" }}</div>
+                <div class="stat-card-subtitle">Toutes les demandes</div>
+            </div>
+            <div class="stat-card-icon default">
+                <i class="bi bi-file-text"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">En Cours</div>
+                <div class="stat-card-value">{{ stats.demandes_en_cours|default:"0" }}</div>
+                <div class="stat-card-subtitle">En traitement</div>
+            </div>
+            <div class="stat-card-icon info">
+                <i class="bi bi-clock"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Terminées</div>
+                <div class="stat-card-value">{{ stats.demandes_traitees|default:"0" }}</div>
+                <div class="stat-card-subtitle">Cette année</div>
+            </div>
+            <div class="stat-card-icon success">
+                <i class="bi bi-check-circle"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-title">Communes</div>
+                <div class="stat-card-value">{{ stats.total_communes|default:"0" }}</div>
+                <div class="stat-card-subtitle">Participantes</div>
+            </div>
+            <div class="stat-card-icon warning">
+                <i class="bi bi-geo-alt"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions rapides - Exactement comme dans les captures -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-lightning me-2"></i>
+            Actions Rapides
+        </h2>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% if user.is_authenticated %}
+                {% if user.role == 'mayor' or user.role == 'secretary' %}
+                <div class="col-md-4 mb-3">
+                    <a href="{% url 'creer_demande' %}" class="text-decoration-none">
+                        <div class="text-center p-4 border rounded h-100 hover-card">
+                            <i class="bi bi-plus-circle fs-1 text-primary mb-3"></i>
+                            <h5 class="fw-semibold">Nouvelle Demande</h5>
+                            <p class="text-muted small">Créez une demande d'intervention juridique</p>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+                
+                <div class="col-md-4 mb-3">
+                    <a href="{% url 'liste_demandes' %}" class="text-decoration-none">
+                        <div class="text-center p-4 border rounded h-100 hover-card">
+                            <i class="bi bi-list-ul fs-1 text-info mb-3"></i>
+                            <h5 class="fw-semibold">Voir les Demandes</h5>
+                            <p class="text-muted small">Consultez toutes les demandes</p>
+                        </div>
+                    </a>
+                </div>
+                
+                {% if user.role == 'admin' %}
+                <div class="col-md-4 mb-3">
+                    <a href="{% url 'gestion_utilisateurs' %}" class="text-decoration-none">
+                        <div class="text-center p-4 border rounded h-100 hover-card">
+                            <i class="bi bi-people fs-1 text-success mb-3"></i>
+                            <h5 class="fw-semibold">Administration</h5>
+                            <p class="text-muted small">Gérez les utilisateurs et paramètres</p>
+                        </div>
+                    </a>
+                </div>
+                {% else %}
+                <div class="col-md-4 mb-3">
+                    <a href="#" class="text-decoration-none">
+                        <div class="text-center p-4 border rounded h-100 hover-card">
+                            <i class="bi bi-question-circle fs-1 text-warning mb-3"></i>
+                            <h5 class="fw-semibold">Aide</h5>
+                            <p class="text-muted small">Consultez la documentation</p>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="col-md-4 mb-3">
+                    <a href="{% url 'login' %}" class="text-decoration-none">
+                        <div class="text-center p-4 border rounded h-100 hover-card">
+                            <i class="bi bi-box-arrow-in-right fs-1 text-primary mb-3"></i>
+                            <h5 class="fw-semibold">Se Connecter</h5>
+                            <p class="text-muted small">Accédez à votre espace</p>
+                        </div>
+                    </a>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <a href="#" class="text-decoration-none">
+                        <div class="text-center p-4 border rounded h-100 hover-card">
+                            <i class="bi bi-info-circle fs-1 text-info mb-3"></i>
+                            <h5 class="fw-semibold">À Propos</h5>
+                            <p class="text-muted small">Découvrez notre plateforme</p>
+                        </div>
+                    </a>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <a href="#" class="text-decoration-none">
+                        <div class="text-center p-4 border rounded h-100 hover-card">
+                            <i class="bi bi-telephone fs-1 text-success mb-3"></i>
+                            <h5 class="fw-semibold">Contact</h5>
+                            <p class="text-muted small">Contactez notre équipe</p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Informations sur la plateforme - Exactement comme dans les captures -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i class="bi bi-info-circle me-2"></i>
+                    À propos de GestionJ
+                </h2>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    GestionJ est une plateforme moderne dédiée à la gestion des interventions juridiques 
+                    entre les juristes de l'État et les communes du Groenland.
+                </p>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-shield-check text-success me-3 mt-1"></i>
+                            <div>
+                                <h6 class="fw-semibold">Sécurisé</h6>
+                                <p class="text-muted small">Vos données sont protégées et sécurisées</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-speedometer2 text-primary me-3 mt-1"></i>
+                            <div>
+                                <h6 class="fw-semibold">Rapide</h6>
+                                <p class="text-muted small">Traitement efficace des demandes</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-people text-info me-3 mt-1"></i>
+                            <div>
+                                <h6 class="fw-semibold">Collaboratif</h6>
+                                <p class="text-muted small">Travail en équipe simplifié</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-graph-up text-warning me-3 mt-1"></i>
+                            <div>
+                                <h6 class="fw-semibold">Suivi</h6>
+                                <p class="text-muted small">Suivi en temps réel des demandes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Dernières activités - Exactement comme dans les captures -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-activity me-2"></i>
+                    Activités Récentes
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if dernieres_demandes %}
+                    {% for demande in dernieres_demandes|slice:":3" %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="avatar me-3">
+                            {{ demande.created_by.first_name|first }}{{ demande.created_by.last_name|first }}
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small">{{ demande.title|truncatechars:30 }}</div>
+                            <div class="text-muted small">{{ demande.created_at|timesince }}</div>
+                        </div>
+                        <span class="badge badge-{{ demande.status }}">
+                            {% if demande.status == 'submitted' %}En attente
+                            {% elif demande.status == 'in_review' %}En cours
+                            {% elif demande.status == 'completed' %}Terminé
+                            {% else %}{{ demande.get_status_display }}{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small">Aucune activité récente</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Styles spécifiques pour la page d'accueil - Exactement comme dans les captures */
+.hover-card {
+    transition: all 0.3s ease;
+    border: 1px solid var(--border-color) !important;
+}
+
+.hover-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-color) !important;
+}
+
+.hover-card i {
+    transition: all 0.3s ease;
+}
+
+.hover-card:hover i {
+    transform: scale(1.1);
+}
+
+/* Badge pour les statuts */
+.badge-submitted {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+
+.badge-in_review {
+    background-color: #dbeafe;
+    color: #2563eb;
+}
+
+.badge-completed {
+    background-color: #d1fae5;
+    color: #059669;
+}
+
+.badge-draft {
+    background-color: #f3f4f6;
+    color: #6b7280;
+}
+</style>
+{% endblock %}
+
+
+

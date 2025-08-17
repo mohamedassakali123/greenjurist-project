@@ -1,0 +1,602 @@
+{% extends 'interventions/base.html' %}
+
+{% block title %}Administration des Utilisateurs - GreenJurist{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+    }
+    
+    .status-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 34px;
+    }
+    
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+        background-color: #198754;
+    }
+    
+    input:checked + .slider:before {
+        transform: translateX(26px);
+    }
+    
+    .role-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .table-responsive {
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+    
+    .search-box {
+        max-width: 300px;
+    }
+    
+    .actions-dropdown {
+        min-width: 120px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête de la page -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-people text-primary"></i>
+                        Administration des Utilisateurs
+                    </h1>
+                    <p class="text-muted mb-0">Gestion des utilisateurs et de leurs permissions</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" onclick="exportUsers()">
+                        <i class="bi bi-download"></i> Exporter
+                    </button>
+                    <button class="btn btn-primary" onclick="createNewUser()">
+                        <i class="bi bi-plus-circle"></i> Nouvel Utilisateur
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres et recherche -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="input-group search-box">
+                <span class="input-group-text">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control" id="searchInput" placeholder="Rechercher un utilisateur...">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex gap-2">
+                <select class="form-select" id="roleFilter">
+                    <option value="">Tous les rôles</option>
+                    <option value="admin">Administrateur</option>
+                    <option value="juriste">Juriste</option>
+                    <option value="maire">Maire</option>
+                    <option value="secretaire">Secrétaire</option>
+                </select>
+                <select class="form-select" id="statusFilter">
+                    <option value="">Tous les statuts</option>
+                    <option value="active">Actif</option>
+                    <option value="inactive">Inactif</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_users }}</h4>
+                            <p class="card-text">Total Utilisateurs</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-people" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ active_users }}</h4>
+                            <p class="card-text">Utilisateurs Actifs</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ inactive_users }}</h4>
+                            <p class="card-text">Utilisateurs Inactifs</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-x-circle" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_demandes }}</h4>
+                            <p class="card-text">Total Demandes</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-file-text" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau des utilisateurs -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-table"></i>
+                        Liste des Utilisateurs
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="usersTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Email</th>
+                                    <th>Rôle</th>
+                                    <th>Commune</th>
+                                    <th>Statut</th>
+                                    <th>Demandes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr data-role="{{ user.role }}" data-status="{% if user.is_active %}active{% else %}inactive{% endif %}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm me-3">
+                                                <i class="bi bi-person-circle text-primary" style="font-size: 1.5rem;"></i>
+                                            </div>
+                                            <div>
+                                                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                                                <br>
+                                                <small class="text-muted">@{{ user.username }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        <span class="badge role-badge bg-{% if user.role == 'admin' %}danger{% elif user.role == 'juriste' %}primary{% elif user.role == 'maire' %}success{% else %}info{% endif %}">
+                                            {{ user.get_role_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if user.commune %}
+                                            <span class="text-muted">{{ user.commune.nom }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <label class="status-switch">
+                                            <input type="checkbox" 
+                                                   {% if user.is_active %}checked{% endif %}
+                                                   onchange="toggleUserStatus({{ user.id }}, this.checked)"
+                                                   {% if user.id == request.user.id %}disabled{% endif %}>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ user.demandes_crees.count }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu actions-dropdown">
+                                                <li>
+                                                    <a class="dropdown-item" href="#" onclick="editUser({{ user.id }})">
+                                                        <i class="bi bi-pencil text-primary"></i> Modifier
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a class="dropdown-item" href="#" onclick="viewUserDetails({{ user.id }})">
+                                                        <i class="bi bi-eye text-info"></i> Voir détails
+                                                    </a>
+                                                </li>
+                                                {% if user.id != request.user.id %}
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a class="dropdown-item text-danger" href="#" onclick="deleteUser({{ user.id }})">
+                                                        <i class="bi bi-trash"></i> Supprimer
+                                                    </a>
+                                                </li>
+                                                {% endif %}
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour ajouter/modifier un utilisateur -->
+<div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userModalTitle">Nouvel Utilisateur</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="userForm" method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Nom d'utilisateur *</label>
+                                <input type="text" class="form-control" id="username" name="username" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="first_name" class="form-label">Prénom</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="last_name" class="form-label">Nom</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="role" class="form-label">Rôle *</label>
+                                <select class="form-select" id="role" name="role" required>
+                                    <option value="">Sélectionner un rôle</option>
+                                    <option value="admin">Administrateur</option>
+                                    <option value="juriste">Juriste</option>
+                                    <option value="maire">Maire</option>
+                                    <option value="secretaire">Secrétaire</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="commune" class="form-label">Commune</label>
+                                <select class="form-select" id="commune" name="commune">
+                                    <option value="">Sélectionner une commune</option>
+                                    {% for commune in communes %}
+                                    <option value="{{ commune.id }}">{{ commune.nom }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Mot de passe</label>
+                                <input type="password" class="form-control" id="password" name="password">
+                                <small class="text-muted">Laissez vide pour conserver le mot de passe actuel</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password_confirm" class="form-label">Confirmer le mot de passe</label>
+                                <input type="password" class="form-control" id="password_confirm" name="password_confirm">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                            <label class="form-check-label" for="is_active">
+                                Utilisateur actif
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmer la suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer cet utilisateur ?</p>
+                <p class="text-danger"><strong>Cette action est irréversible.</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Variables globales
+let currentUserId = null;
+let deleteUserId = null;
+
+// Fonction de recherche
+document.getElementById('searchInput').addEventListener('input', function() {
+    filterUsers();
+});
+
+// Fonction de filtrage par rôle
+document.getElementById('roleFilter').addEventListener('change', function() {
+    filterUsers();
+});
+
+// Fonction de filtrage par statut
+document.getElementById('statusFilter').addEventListener('change', function() {
+    filterUsers();
+});
+
+// Fonction de filtrage des utilisateurs
+function filterUsers() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const roleFilter = document.getElementById('roleFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+    
+    rows.forEach(row => {
+        const name = row.querySelector('td:first-child').textContent.toLowerCase();
+        const role = row.dataset.role;
+        const status = row.dataset.status;
+        
+        const matchesSearch = name.includes(searchTerm);
+        const matchesRole = !roleFilter || role === roleFilter;
+        const matchesStatus = !statusFilter || status === statusFilter;
+        
+        if (matchesSearch && matchesRole && matchesStatus) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+// Fonction pour basculer le statut d'un utilisateur
+function toggleUserStatus(userId, isActive) {
+            fetch(`{% url 'toggle_user_status' 0 %}`.replace('0', userId), {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+            is_active: isActive
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('Statut mis à jour avec succès', 'success');
+        } else {
+            showAlert('Erreur lors de la mise à jour du statut', 'danger');
+            // Remettre le switch dans son état précédent
+            event.target.checked = !isActive;
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        showAlert('Erreur lors de la mise à jour du statut', 'danger');
+        event.target.checked = !isActive;
+    });
+}
+
+// Fonction pour créer un nouvel utilisateur
+function createNewUser() {
+    currentUserId = null;
+    
+    // Réinitialiser le formulaire
+    document.getElementById('userForm').reset();
+            document.getElementById('userForm').action = '{% url "create_user" %}';
+    document.getElementById('userModalTitle').textContent = 'Nouvel Utilisateur';
+    
+    new bootstrap.Modal(document.getElementById('userModal')).show();
+}
+
+// Fonction pour éditer un utilisateur
+function editUser(userId) {
+    currentUserId = userId;
+    
+    // Récupérer les données de l'utilisateur
+            fetch(`{% url 'get_user_data' 0 %}`.replace('0', userId))
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('username').value = data.username;
+        document.getElementById('email').value = data.email;
+        document.getElementById('first_name').value = data.first_name || '';
+        document.getElementById('last_name').value = data.last_name || '';
+        document.getElementById('role').value = data.role;
+        document.getElementById('commune').value = data.commune || '';
+        document.getElementById('is_active').checked = data.is_active;
+        
+        document.getElementById('userModalTitle').textContent = 'Modifier l\'utilisateur';
+        document.getElementById('userForm').action = `{% url 'update_user' 0 %}`.replace('0', userId);
+        
+        new bootstrap.Modal(document.getElementById('userModal')).show();
+    });
+}
+
+// Fonction pour supprimer un utilisateur
+function deleteUser(userId) {
+    deleteUserId = userId;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+// Confirmation de suppression
+document.getElementById('confirmDelete').addEventListener('click', function() {
+    if (deleteUserId) {
+        fetch(`{% url 'delete_user' 0 %}`.replace('0', deleteUserId), {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                showAlert('Erreur lors de la suppression', 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            showAlert('Erreur lors de la suppression', 'danger');
+        });
+    }
+});
+
+// Gestion du formulaire
+document.getElementById('userForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const password = document.getElementById('password').value;
+    const passwordConfirm = document.getElementById('password_confirm').value;
+    
+    if (password && password !== passwordConfirm) {
+        showAlert('Les mots de passe ne correspondent pas', 'danger');
+        return;
+    }
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            showAlert(data.error || 'Erreur lors de l\'enregistrement', 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        showAlert('Erreur lors de l\'enregistrement', 'danger');
+    });
+});
+
+// Fonction pour afficher les alertes
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+
+// Fonction d'export (placeholder)
+function exportUsers() {
+    showAlert('Fonction d\'export à implémenter', 'info');
+}
+</script>
+{% endblock %} 

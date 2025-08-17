@@ -1,0 +1,183 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GestionJ{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Thème moderne -->
+    <link rel="stylesheet" type="text/css" href="{% static 'css/modern-theme.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation - Masquée sur la page de login -->
+    {% if request.resolver_match.url_name != 'login' %}
+    <!-- Bande sombre en haut -->
+    <div class="top-dark-strip"></div>
+    
+    <!-- Barre de navigation principale -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top main-navbar">
+        <div class="container-fluid">
+            <!-- Logo -->
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <div class="d-flex align-items-center">
+                    <div class="logo-square me-2">
+                        <span class="logo-text">TAG</span>
+                    </div>
+                    <span class="brand-text">Interventions</span>
+                </div>
+            </a>
+            
+            <!-- Bouton toggle pour mobile -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <!-- Menu de navigation -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link nav-button {% if request.resolver_match.url_name == 'home' or 'dashboard' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'home' %}">
+                                <i class="bi bi-house me-1"></i>Tableau de bord
+                            </a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-inactive {% if 'liste_demandes' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'liste_demandes' %}">
+                                <i class="bi bi-file-text me-1"></i>Demandes
+                            </a>
+                        </li>
+                        
+                        {% if user.role == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-inactive {% if 'gestion_utilisateurs' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'gestion_utilisateurs' %}">
+                                <i class="bi bi-people me-1"></i>Utilisateurs
+                            </a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-inactive {% if 'gestion_communes' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'gestion_communes' %}">
+                                <i class="bi bi-geo-alt me-1"></i>Communes
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                
+                <!-- Menu utilisateur -->
+                {% if user.is_authenticated %}
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle user-menu" href="#" role="button" data-bs-toggle="dropdown">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-person me-2"></i>
+                                <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+                                <span class="user-role-badge">{{ user.get_role_display }}</span>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <!-- Contenu principal -->
+    <main class="main-content {% if request.resolver_match.url_name == 'login' %}login-main{% endif %}">
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+    
+    <style>
+    /* Styles pour masquer la navigation sur la page de login */
+    .login-main {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    
+    /* Logo dans la navigation */
+    .logo-square {
+        width: 32px;
+        height: 32px;
+        background-color: #10b981;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .logo-text {
+        color: white;
+        font-weight: bold;
+        font-size: 0.875rem;
+        letter-spacing: 0.25px;
+    }
+    
+    .brand-text {
+        font-weight: 600;
+        color: white;
+    }
+    
+    /* Avatar dans le menu utilisateur */
+    .avatar {
+        width: 32px;
+        height: 32px;
+        background-color: #10b981;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+    
+    /* Messages */
+    .messages-container {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 1050;
+        max-width: 400px;
+    }
+    
+    .messages-container .alert {
+        margin-bottom: 0.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    </style>
+</body>
+</html> 

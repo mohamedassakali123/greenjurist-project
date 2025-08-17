@@ -1,0 +1,463 @@
+[
+    {
+        "model": "TAG_app.commune",
+        "pk": 1,
+        "fields": {
+            "nom": "Nuuk",
+            "region": "Sermersooq"
+        }
+    },
+    {
+        "model": "TAG_app.commune",
+        "pk": 2,
+        "fields": {
+            "nom": "Sisimiut",
+            "region": "Qeqqata"
+        }
+    },
+    {
+        "model": "TAG_app.commune",
+        "pk": 3,
+        "fields": {
+            "nom": "Ilulissat",
+            "region": "Avannaata"
+        }
+    },
+    {
+        "model": "TAG_app.commune",
+        "pk": 4,
+        "fields": {
+            "nom": "Qaqortoq",
+            "region": "Kujalleq"
+        }
+    },
+    {
+        "model": "TAG_app.commune",
+        "pk": 5,
+        "fields": {
+            "nom": "Aasiaat",
+            "region": "Qeqertalik"
+        }
+    },
+    {
+        "model": "TAG_app.commune",
+        "pk": 6,
+        "fields": {
+            "nom": "Maniitsoq",
+            "region": "Qeqqata"
+        }
+    },
+    {
+        "model": "TAG_app.commune",
+        "pk": 7,
+        "fields": {
+            "nom": "Paamiut",
+            "region": "Sermersooq"
+        }
+    },
+    {
+        "model": "TAG_app.commune",
+        "pk": 8,
+        "fields": {
+            "nom": "Uummannaq",
+            "region": "Avannaata"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 1,
+        "fields": {
+            "nom": "Droit administratif",
+            "description": "Questions relatives à l'administration publique et aux procédures administratives"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 2,
+        "fields": {
+            "nom": "Droit civil",
+            "description": "Relations entre particuliers, contrats, responsabilité civile"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 3,
+        "fields": {
+            "nom": "Droit commercial",
+            "description": "Activités commerciales, sociétés, transactions commerciales"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 4,
+        "fields": {
+            "nom": "Droit pénal",
+            "description": "Infractions, procédures pénales, sanctions"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 5,
+        "fields": {
+            "nom": "Droit social",
+            "description": "Droit du travail, sécurité sociale, relations employeur-employé"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 6,
+        "fields": {
+            "nom": "Droit fiscal",
+            "description": "Impôts, taxes, obligations fiscales"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 7,
+        "fields": {
+            "nom": "Droit immobilier",
+            "description": "Propriété immobilière, baux, construction"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 8,
+        "fields": {
+            "nom": "Droit environnemental",
+            "description": "Protection de l'environnement, réglementation environnementale"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 9,
+        "fields": {
+            "nom": "Droit international",
+            "description": "Relations internationales, traités, droit international public"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 10,
+        "fields": {
+            "nom": "Droit constitutionnel",
+            "description": "Constitution, institutions politiques, droits fondamentaux"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 11,
+        "fields": {
+            "nom": "Droit maritime",
+            "description": "Navigation maritime, pêche, ressources marines"
+        }
+    },
+    {
+        "model": "TAG_app.legaltheme",
+        "pk": 12,
+        "fields": {
+            "nom": "Droit des collectivités",
+            "description": "Organisation territoriale, compétences locales, services publics"
+        }
+    },
+    {
+        "model": "TAG_app.customuser",
+        "pk": 1,
+        "fields": {
+            "password": "pbkdf2_sha256$600000$test123$hash",
+            "last_login": "2024-01-15T10:00:00Z",
+            "is_superuser": true,
+            "username": "admin",
+            "first_name": "Administrateur",
+            "last_name": "TAG",
+            "email": "admin@tag-greenland.gl",
+            "is_staff": true,
+            "is_active": true,
+            "date_joined": "2024-01-01T00:00:00Z",
+            "role": "admin",
+            "commune": null
+        }
+    },
+    {
+        "model": "TAG_app.customuser",
+        "pk": 2,
+        "fields": {
+            "password": "pbkdf2_sha256$600000$test123$hash",
+            "last_login": "2024-01-15T10:00:00Z",
+            "is_superuser": false,
+            "username": "juriste1",
+            "first_name": "Marie",
+            "last_name": "Larsen",
+            "email": "marie.larsen@tag-greenland.gl",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2024-01-01T00:00:00Z",
+            "role": "jurist",
+            "commune": null
+        }
+    },
+    {
+        "model": "TAG_app.customuser",
+        "pk": 3,
+        "fields": {
+            "password": "pbkdf2_sha256$600000$test123$hash",
+            "last_login": "2024-01-15T10:00:00Z",
+            "is_superuser": false,
+            "username": "maire_nuuk",
+            "first_name": "Hans",
+            "last_name": "Nielsen",
+            "email": "hans.nielsen@nuuk.gl",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2024-01-01T00:00:00Z",
+            "role": "mayor",
+            "commune": 1
+        }
+    },
+    {
+        "model": "TAG_app.customuser",
+        "pk": 4,
+        "fields": {
+            "password": "pbkdf2_sha256$600000$test123$hash",
+            "last_login": "2024-01-15T10:00:00Z",
+            "is_superuser": false,
+            "username": "maire_sisimiut",
+            "first_name": "Anna",
+            "last_name": "Olsen",
+            "email": "anna.olsen@sisimiut.gl",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2024-01-01T00:00:00Z",
+            "role": "mayor",
+            "commune": 2
+        }
+    },
+    {
+        "model": "TAG_app.customuser",
+        "pk": 5,
+        "fields": {
+            "password": "pbkdf2_sha256$600000$test123$hash",
+            "last_login": "2024-01-15T10:00:00Z",
+            "is_superuser": false,
+            "username": "secretaire_nuuk",
+            "first_name": "Peter",
+            "last_name": "Jensen",
+            "email": "peter.jensen@nuuk.gl",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2024-01-01T00:00:00Z",
+            "role": "secretary",
+            "commune": 1
+        }
+    },
+    {
+        "model": "TAG_app.customuser",
+        "pk": 6,
+        "fields": {
+            "password": "pbkdf2_sha256$600000$test123$hash",
+            "last_login": "2024-01-15T10:00:00Z",
+            "is_superuser": false,
+            "username": "secretaire_sisimiut",
+            "first_name": "Sarah",
+            "last_name": "Pedersen",
+            "email": "sarah.pedersen@sisimiut.gl",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2024-01-01T00:00:00Z",
+            "role": "secretary",
+            "commune": 2
+        }
+    },
+    {
+        "model": "TAG_app.interventionrequest",
+        "pk": 1,
+        "fields": {
+            "titre": "Conflit de propriété foncière",
+            "objet": "Litige concernant la délimitation d'une propriété",
+            "description": "Un conflit est né entre deux propriétaires concernant la délimitation exacte de leurs terrains. La situation nécessite une intervention juridique pour clarifier les droits de propriété et établir les limites précises.",
+            "theme": 7,
+            "commune": 1,
+            "creator": 3,
+            "assigned_jurist": 2,
+            "status": "EN_COURS",
+            "priority": "moyenne",
+            "is_urgent": false,
+            "is_draft": false,
+            "deadline": "2024-02-15",
+            "jurist_response": "Analyse en cours des documents cadastraux et des titres de propriété. Une expertise technique sera nécessaire pour établir les limites précises.",
+            "created_at": "2024-01-10T09:00:00Z",
+            "updated_at": "2024-01-12T14:30:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.interventionrequest",
+        "pk": 2,
+        "fields": {
+            "titre": "Questionnement sur les permis de pêche",
+            "objet": "Clarification des nouvelles réglementations de pêche",
+            "description": "La commune souhaite clarifier les nouvelles réglementations concernant les permis de pêche commerciale et leurs impacts sur les activités locales.",
+            "theme": 11,
+            "commune": 2,
+            "creator": 4,
+            "assigned_jurist": null,
+            "status": "EN_ATTENTE",
+            "priority": "haute",
+            "is_urgent": true,
+            "is_draft": false,
+            "deadline": "2024-01-25",
+            "jurist_response": "",
+            "created_at": "2024-01-14T11:00:00Z",
+            "updated_at": "2024-01-14T11:00:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.interventionrequest",
+        "pk": 3,
+        "fields": {
+            "titre": "Contrat de service public",
+            "objet": "Révision d'un contrat de fourniture d'eau potable",
+            "description": "La commune doit réviser un contrat de fourniture d'eau potable avec une entreprise privée. Des questions juridiques se posent concernant les obligations contractuelles et les garanties.",
+            "theme": 3,
+            "commune": 1,
+            "creator": 5,
+            "assigned_jurist": 2,
+            "status": "TERMINEE",
+            "priority": "moyenne",
+            "is_urgent": false,
+            "is_draft": false,
+            "deadline": "2024-01-20",
+            "jurist_response": "Analyse complète effectuée. Recommandations fournies pour améliorer les clauses contractuelles et renforcer les garanties de service public.",
+            "created_at": "2024-01-05T08:00:00Z",
+            "updated_at": "2024-01-18T16:00:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.interventionrequest",
+        "pk": 4,
+        "fields": {
+            "titre": "Problème environnemental - déchets",
+            "objet": "Gestion des déchets industriels",
+            "description": "Un problème de gestion des déchets industriels a été signalé. La commune a besoin d'un avis juridique sur les responsabilités et les actions à entreprendre.",
+            "theme": 8,
+            "commune": 3,
+            "creator": 3,
+            "assigned_jurist": null,
+            "status": "EN_ATTENTE",
+            "priority": "haute",
+            "is_urgent": true,
+            "is_draft": false,
+            "deadline": "2024-01-30",
+            "jurist_response": "",
+            "created_at": "2024-01-15T10:00:00Z",
+            "updated_at": "2024-01-15T10:00:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.interventionrequest",
+        "pk": 5,
+        "fields": {
+            "titre": "Question sur les impôts locaux",
+            "objet": "Clarification de la fiscalité locale",
+            "description": "La commune souhaite clarifier certains aspects de la fiscalité locale et les modalités de perception des impôts communaux.",
+            "theme": 6,
+            "commune": 2,
+            "creator": 6,
+            "assigned_jurist": 2,
+            "status": "EN_COURS",
+            "priority": "basse",
+            "is_urgent": false,
+            "is_draft": false,
+            "deadline": "2024-02-10",
+            "jurist_response": "Étude en cours des textes fiscaux applicables. Consultation des services fiscaux nationaux prévue.",
+            "created_at": "2024-01-08T14:00:00Z",
+            "updated_at": "2024-01-10T09:00:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.interventionrequest",
+        "pk": 6,
+        "fields": {
+            "titre": "Litige administratif",
+            "objet": "Contestation d'une décision administrative",
+            "description": "Un administré conteste une décision administrative concernant l'octroi d'un permis de construire. La commune a besoin d'un avis juridique.",
+            "theme": 1,
+            "commune": 1,
+            "creator": 5,
+            "assigned_jurist": null,
+            "status": "EN_ATTENTE",
+            "priority": "moyenne",
+            "is_urgent": false,
+            "is_draft": false,
+            "deadline": "2024-02-05",
+            "jurist_response": "",
+            "created_at": "2024-01-12T16:00:00Z",
+            "updated_at": "2024-01-12T16:00:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.requesthistory",
+        "pk": 1,
+        "fields": {
+            "request": 1,
+            "action": "Demande créée",
+            "comment": "Demande de consultation juridique concernant un conflit de propriété foncière",
+            "performed_by": 3,
+            "timestamp": "2024-01-10T09:00:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.requesthistory",
+        "pk": 2,
+        "fields": {
+            "request": 1,
+            "action": "Juriste assigné",
+            "comment": "Marie Larsen a été assignée à cette demande",
+            "performed_by": 1,
+            "timestamp": "2024-01-10T10:00:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.requesthistory",
+        "pk": 3,
+        "fields": {
+            "request": 1,
+            "action": "Statut modifié",
+            "comment": "Statut changé de 'En attente' à 'En cours'",
+            "performed_by": 2,
+            "timestamp": "2024-01-12T14:30:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.requesthistory",
+        "pk": 4,
+        "fields": {
+            "request": 2,
+            "action": "Demande créée",
+            "comment": "Demande urgente concernant les permis de pêche",
+            "performed_by": 4,
+            "timestamp": "2024-01-14T11:00:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.requesthistory",
+        "pk": 5,
+        "fields": {
+            "request": 3,
+            "action": "Demande créée",
+            "comment": "Révision d'un contrat de service public",
+            "performed_by": 5,
+            "timestamp": "2024-01-05T08:00:00Z"
+        }
+    },
+    {
+        "model": "TAG_app.requesthistory",
+        "pk": 6,
+        "fields": {
+            "request": 3,
+            "action": "Demande terminée",
+            "comment": "Analyse complète effectuée et recommandations fournies",
+            "performed_by": 2,
+            "timestamp": "2024-01-18T16:00:00Z"
+        }
+    }
+] 
+ 
